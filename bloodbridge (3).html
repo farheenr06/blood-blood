@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BloodBridge -National Blood Bank Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --red:#C8102E;--red-d:#9B0B22;--red-l:#E8304A;--red-p:#FFF0F2;--red-m:#FFDADE;
+  --cream:#FDF8F5;--g100:#F7F4F4;--g200:#EDE8E8;--g400:#B5AAAA;--g600:#6B5E5E;--g800:#2A1F1F;--blk:#160E0E;
+  --ok:#1A7A46;--warn:#D17A00;--info:#1565C0;
+  --fd:'Cormorant Garamond',serif;--fb:'Outfit',sans-serif;
+  --tr:0.25s cubic-bezier(0.4,0,0.2,1);
+}
+body{font-family:var(--fb);background:var(--cream);color:var(--g800);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px}
+input,select,textarea,button{font-family:var(--fb)}
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+#auth-screen.active{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+
+/* ── AUTH LEFT ── */
+.auth-left{
+  background:linear-gradient(150deg,#7B091A 0%,#C8102E 45%,#E8304A 80%,#FF5C72 100%);
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  padding:3rem;overflow:hidden;min-height:100vh;
+}
+.auth-left::before{content:'';position:absolute;width:500px;height:500px;border:1px solid rgba(255,255,255,0.1);border-radius:50%;top:-150px;right:-150px}
+.auth-left::after{content:'';position:absolute;width:300px;height:300px;border:1px solid rgba(255,255,255,0.08);border-radius:50%;bottom:-80px;left:-80px}
+.al-brand{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.al-icon{width:46px;height:46px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.al-name{font-family:var(--fd);font-size:1.9rem;color:white;font-weight:700}
+.al-hero{position:relative;z-index:2;color:white}
+.al-eyebrow{font-size:0.7rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+.al-eyebrow::before{content:'';width:28px;height:1.5px;background:rgba(255,255,255,0.5)}
+.al-title{font-family:var(--fd);font-size:clamp(2.5rem,3.5vw,3.8rem);line-height:1.06;font-weight:700;margin-bottom:1.5rem}
+.al-sub{font-size:1rem;color:rgba(255,255,255,0.7);line-height:1.75;max-width:380px;font-weight:300}
+.al-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;position:relative;z-index:2}
+.al-stat{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(10px);border-radius:14px;padding:1.1rem;text-align:center;color:white;transition:all var(--tr)}
+.al-stat:hover{background:rgba(255,255,255,0.18);transform:translateY(-2px)}
+.al-stat-n{font-family:var(--fd);font-size:1.9rem;font-weight:700;line-height:1}
+.al-stat-l{font-size:0.68rem;color:rgba(255,255,255,0.65);margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em}
+.al-drop{position:absolute;right:2rem;top:50%;transform:translateY(-50%);opacity:0.12;pointer-events:none;animation:floatDrop 4s ease-in-out infinite}
+@keyframes floatDrop{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 14px))}}
+/* ── AUTH RIGHT ── */
+.auth-right{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 4rem;background:white;min-height:100vh;overflow-y:auto}
+.auth-wrap{width:100%;max-width:420px}
+.auth-tabs{display:flex;background:var(--g100);border-radius:12px;padding:4px;margin-bottom:2rem;width:100%}
+.auth-tab{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;font-size:0.9rem;font-weight:600;color:var(--g600);cursor:pointer;transition:all var(--tr)}
+.auth-tab.on{background:white;color:var(--red);box-shadow:0 2px 10px rgba(0,0,0,0.07)}
+.auth-panel{display:none}.auth-panel.on{display:block}
+.auth-h{font-family:var(--fd);font-size:2.2rem;font-weight:700;color:var(--blk);margin-bottom:0.3rem;line-height:1.1}
+.auth-h span{color:var(--red)}
+.auth-sub{color:var(--g600);font-size:0.9rem;margin-bottom:1.75rem}
+/* Role cards */
+.role-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1.75rem}
+.rc{border:2px solid var(--g200);border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;background:white;transition:all var(--tr)}
+.rc:hover{border-color:var(--red-m);background:var(--red-p)}
+.rc.on{border-color:var(--red);background:var(--red-p)}
+.rc-icon{font-size:1.6rem;display:block;margin-bottom:5px}
+.rc-label{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--g600)}
+.rc.on .rc-label{color:var(--red)}
+/* Fields */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:1rem}
+.fg label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--g800)}
+.fi{position:relative}
+.fi-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:0.95rem;pointer-events:none;line-height:1}
+.fi input,.fi select{width:100%;padding:11px 14px 11px 38px;border:1.5px solid var(--g200);border-radius:10px;font-size:0.9rem;color:var(--g800);background:var(--g100);outline:none;transition:all var(--tr);appearance:none}
+.fi input:focus,.fi select:focus{border-color:var(--red);background:white;box-shadow:0 0 0 3px rgba(200,16,46,0.1)}
+.fi input.no-pl,.fi select.no-pl{padding-left:14px}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--g400);padding:2px;line-height:1}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.fg-row .fg{margin-bottom:0}
+.sec-lbl{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--red);display:flex;align-items:center;gap:8px;margin:1rem 0 0.75rem}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--red-m)}
+/* Buttons */
+.btn-auth{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--red-d),var(--red),var(--red-l));color:white;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all var(--tr);letter-spacing:0.03em;margin-top:0.5rem}
+.btn-auth:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(200,16,46,0.35)}
+.btn-p{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;background:var(--red);color:white;border:none;cursor:pointer;font-weight:600;font-size:0.9rem;transition:all var(--tr)}
+.btn-p:hover{background:var(--red-d);transform:translateY(-1px);box-shadow:0 6px 20px rgba(200,16,46,0.3)}
+.btn-s{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;background:transparent;color:var(--red);border:2px solid var(--red);cursor:pointer;font-weight:600;font-size:0.9rem;transition:all var(--tr)}
+.btn-s:hover{background:var(--red-p);transform:translateY(-1px)}
+.btn-em{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;background:linear-gradient(135deg,#FF2D55,var(--red));color:white;border:none;cursor:pointer;font-weight:700;font-size:0.9rem;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,0.4)}50%{box-shadow:0 0 0 8px rgba(200,16,46,0)}}
+.btn-out{padding:8px 16px;border-radius:8px;border:1.5px solid var(--g200);background:white;cursor:pointer;font-size:0.85rem;font-weight:600;color:var(--g600);transition:all var(--tr)}
+.btn-out:hover{border-color:var(--red);color:var(--red)}
+/* Notice */
+.notice-blue{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px 14px;font-size:0.8rem;color:#1D4ED8;margin-top:0.75rem}
+.notice-info{background:var(--red-p);border:1px solid var(--red-m);border-radius:10px;padding:10px 14px;font-size:0.78rem;color:var(--g600)}
+.notice-info strong{color:var(--red-d)}
+.elig{border-radius:10px;padding:10px 14px;font-size:0.82rem;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:0.75rem}
+.elig.ok{background:#EBF8F2;color:var(--ok);border:1px solid #B5DFC9}
+.elig.err{background:var(--red-p);color:var(--red);border:1px solid var(--red-m)}
+.switch-txt{text-align:center;margin-top:1.5rem;font-size:0.875rem;color:var(--g600)}
+.switch-txt a{color:var(--red);font-weight:700;cursor:pointer;border-bottom:1px solid transparent;transition:border-color var(--tr)}
+.switch-txt a:hover{border-color:var(--red)}
+/* ── TOAST ── */
+#toasts{position:fixed;bottom:2rem;right:2rem;z-index:9999;display:flex;flex-direction:column;gap:0.75rem;pointer-events:none}
+.toast{background:white;border-radius:12px;padding:12px 18px;box-shadow:0 8px 40px rgba(0,0,0,0.15);border-left:4px solid var(--red);font-size:0.875rem;font-weight:500;max-width:340px;pointer-events:auto;animation:tin 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+.toast.ok{border-color:var(--ok)}.toast.warn{border-color:var(--warn)}
+@keyframes tin{from{opacity:0;transform:translateX(110%)}to{opacity:1;transform:translateX(0)}}
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(5px);z-index:8000;display:none;align-items:center;justify-content:center;padding:1.5rem}
+.overlay.open{display:flex}
+.modal{background:white;border-radius:22px;padding:2.5rem;width:100%;max-width:480px;position:relative;max-height:90vh;overflow-y:auto;animation:min 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes min{from{opacity:0;transform:scale(0.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-x{position:absolute;top:1rem;right:1rem;background:var(--g100);border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;color:var(--g600);transition:all var(--tr)}
+.modal-x:hover{background:var(--red-p);color:var(--red)}
+.modal h2{font-family:var(--fd);font-size:1.7rem;font-weight:700;margin-bottom:0.4rem}
+.modal p{color:var(--g600);font-size:0.875rem;margin-bottom:1.5rem}
+.mfield{display:flex;flex-direction:column;gap:5px;margin-bottom:1rem}
+.mfield label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+.mfield input,.mfield select{padding:11px 14px;border-radius:10px;border:1.5px solid var(--g200);font-size:0.9rem;background:var(--g100);outline:none;transition:all var(--tr)}
+.mfield input:focus,.mfield select:focus{border-color:var(--red);background:white;box-shadow:0 0 0 3px rgba(200,16,46,0.1)}
+.btn-em-send{width:100%;padding:13px;border-radius:12px;background:linear-gradient(135deg,#FF2D55,var(--red));color:white;border:none;cursor:pointer;font-weight:700;font-size:0.95rem;margin-top:0.5rem;transition:all var(--tr)}
+.btn-em-send:hover{transform:scale(1.02);box-shadow:0 8px 30px rgba(200,16,46,0.3)}
+/* ── NAVBAR ── */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--red-m);padding:0 2rem;height:68px;display:flex;align-items:center;justify-content:space-between;transition:box-shadow var(--tr)}
+#navbar.scr{box-shadow:0 4px 24px rgba(200,16,46,0.12)}
+.n-brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.n-icon{width:38px;height:38px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.n-name{font-family:var(--fd);font-size:1.5rem;color:var(--red-d);font-weight:700}
+.n-links{display:flex;align-items:center;gap:0.25rem}
+.nl{padding:8px 13px;border-radius:8px;font-size:0.875rem;font-weight:500;color:var(--g800);cursor:pointer;border:none;background:none;transition:all var(--tr)}
+.nl:hover{background:var(--red-p);color:var(--red)}
+.nl.on{background:var(--red-p);color:var(--red);font-weight:700}
+.n-em{padding:9px 16px;border-radius:8px;background:linear-gradient(135deg,var(--red),#FF2D55);color:white;border:none;cursor:pointer;font-size:0.8rem;font-weight:700;animation:pulse 2s infinite}
+.n-ham{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.n-ham span{display:block;width:24px;height:2px;background:var(--g800);border-radius:2px;transition:all var(--tr)}
+.mob-nav{display:none;position:fixed;inset:68px 0 0 0;z-index:999;background:white;padding:1.5rem;flex-direction:column;gap:0.5rem;border-top:1px solid var(--red-m);overflow-y:auto}
+.mob-nav.open{display:flex}
+.mob-lnk{padding:12px 16px;border-radius:10px;font-size:1rem;font-weight:500;color:var(--g800);cursor:pointer;border:none;background:none;text-align:left;width:100%;transition:all var(--tr)}
+.mob-lnk:hover{background:var(--red-p);color:var(--red)}
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;padding-top:68px}
+.page.on{display:block}
+/* ── HERO ── */
+.hero{position:relative;min-height:calc(100vh - 68px);display:flex;align-items:center;background:linear-gradient(135deg,#fff 0%,#FFF5F7 50%,#fff 100%);padding:4rem 2rem;overflow:hidden}
+.hero::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(200,16,46,0.07),transparent 70%);top:-200px;right:-100px}
+.hero-c{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:var(--red-p);border:1px solid var(--red-m);color:var(--red);font-size:0.75rem;font-weight:700;padding:6px 14px;border-radius:100px;margin-bottom:1.5rem;text-transform:uppercase;letter-spacing:0.06em}
+.h-dot{width:8px;height:8px;background:var(--red);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero-title{font-family:var(--fd);font-size:clamp(2.8rem,5vw,4.2rem);line-height:1.08;color:var(--blk);margin-bottom:1.25rem}
+.hero-title .acc{color:var(--red)}
+.hero-sub{font-size:1.05rem;color:var(--g600);margin-bottom:2rem;max-width:440px;font-weight:300;line-height:1.75}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+.hero-vis{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+.h-drop{width:180px;height:180px;background:linear-gradient(135deg,var(--red),#FF2D55);border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(200,16,46,0.3);animation:fdrop 3s ease-in-out infinite}
+@keyframes fdrop{0%,100%{transform:rotate(-45deg) translateY(0)}50%{transform:rotate(-45deg) translateY(-12px)}}
+.h-drop-i{transform:rotate(45deg);font-size:3.5rem;color:white}
+.mini-stats{display:flex;gap:1.25rem}
+.ms{background:white;border:1px solid var(--red-m);border-radius:14px;padding:1rem 1.5rem;text-align:center;box-shadow:0 4px 20px rgba(200,16,46,0.08)}
+.ms-n{font-family:var(--fd);font-size:1.9rem;color:var(--red);font-weight:700}
+.ms-l{font-size:0.72rem;color:var(--g600);font-weight:600;text-transform:uppercase;letter-spacing:0.06em}
+/* ── STATS BAND ── */
+.stats-band{padding:4.5rem 2rem;background:var(--red);position:relative;overflow:hidden}
+.stats-band::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1' fill='white' fill-opacity='0.06'/%3E%3C/svg%3E")}
+.stats-i{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;position:relative}
+.sc{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(10px);border-radius:16px;padding:1.75rem;text-align:center;color:white;transition:all var(--tr)}
+.sc:hover{background:rgba(255,255,255,0.18);transform:translateY(-4px)}
+.sc-icon{font-size:2rem;margin-bottom:0.75rem}
+.sc-n{font-family:var(--fd);font-size:2.8rem;font-weight:700;line-height:1}
+.sc-l{font-size:0.78rem;font-weight:600;opacity:0.8;margin-top:6px;text-transform:uppercase;letter-spacing:0.05em}
+/* ── SECTIONS ── */
+.sec{padding:5rem 2rem}
+.sec-i{max-width:1200px;margin:0 auto}
+.sec-hd{text-align:center;margin-bottom:3rem}
+.sec-tag{display:inline-block;background:var(--red-p);color:var(--red);font-size:0.72rem;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.09em}
+.sec-title{font-family:var(--fd);font-size:2.2rem;color:var(--blk);margin-bottom:0.75rem;font-weight:700}
+.sec-sub{color:var(--g600);font-size:0.95rem;max-width:480px;margin:0 auto}
+/* Blood types */
+.bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+.bg-card{background:white;border-radius:16px;padding:1.5rem;text-align:center;border:2px solid transparent;box-shadow:0 4px 20px rgba(200,16,46,0.08);transition:all var(--tr);cursor:pointer}
+.bg-card:hover{border-color:var(--red);transform:translateY(-4px);box-shadow:0 12px 40px rgba(200,16,46,0.15)}
+.bg-badge{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--red),#FF2D55);color:white;font-family:var(--fd);font-size:1.25rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem}
+.bg-count{font-size:1.5rem;font-weight:700;color:var(--red);font-family:var(--fd)}
+.bg-lbl{font-size:0.75rem;color:var(--g600);margin-top:2px}
+/* Steps */
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.step{background:white;border-radius:18px;padding:2rem;position:relative;box-shadow:0 4px 20px rgba(200,16,46,0.07);border:1px solid var(--g200);transition:all var(--tr)}
+.step:hover{box-shadow:0 12px 40px rgba(200,16,46,0.12);transform:translateY(-4px)}
+.step-n{position:absolute;top:-16px;left:24px;width:36px;height:36px;border-radius:50%;background:var(--red);color:white;font-weight:700;font-size:0.9rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(200,16,46,0.3)}
+.step-icon{font-size:2.5rem;margin-bottom:0.75rem;margin-top:0.5rem}
+.step-title{font-weight:700;font-size:1.1rem;margin-bottom:0.5rem;color:var(--blk)}
+.step-desc{color:var(--g600);font-size:0.875rem;line-height:1.65}
+/* Analytics */
+.an-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem}
+.chart-card{background:white;border-radius:16px;padding:1.75rem;box-shadow:0 4px 20px rgba(200,16,46,0.07)}
+.chart-title{font-weight:700;margin-bottom:1.25rem;color:var(--blk)}
+.bar-chart{display:flex;flex-direction:column;gap:9px}
+.bar-item{display:flex;align-items:center;gap:10px}
+.bar-lbl{font-size:0.78rem;font-weight:800;width:34px;color:var(--red);font-family:var(--fd)}
+.bar-bg{flex:1;background:var(--g100);border-radius:100px;height:22px;overflow:hidden}
+.bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--red),#FF2D55);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;transition:width 1s}
+.bar-n{font-size:0.72rem;color:white;font-weight:700}
+.city-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--g100);border-radius:10px;margin-bottom:7px}
+.city-name{font-weight:600;font-size:0.875rem}
+.city-count{background:var(--red);color:white;font-size:0.72rem;font-weight:700;padding:2px 10px;border-radius:100px}
+/* Form pages */
+.form-page{max-width:780px;margin:0 auto;padding:2rem}
+.form-card{background:white;border-radius:18px;padding:2.5rem;box-shadow:0 4px 20px rgba(200,16,46,0.08);border:1px solid var(--g200)}
+.form-card h1{font-family:var(--fd);font-size:2rem;color:var(--red);margin-bottom:0.4rem;font-weight:700}
+.form-card .sub{color:var(--g600);margin-bottom:2rem;font-size:0.9rem}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.f2 .fg{margin-bottom:0}
+.f-sec{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--red);display:flex;align-items:center;gap:8px;margin:0.5rem 0 0.75rem;grid-column:1/-1}
+.f-sec::after{content:'';flex:1;height:1px;background:var(--red-m)}
+.f-full{grid-column:1/-1}
+.f-input{width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:10px;font-size:0.9rem;color:var(--g800);background:var(--g100);outline:none;transition:all var(--tr)}
+.f-input:focus{border-color:var(--red);background:white;box-shadow:0 0 0 3px rgba(200,16,46,0.1)}
+/* Search */
+.search-filters{background:white;border-radius:18px;padding:2rem;box-shadow:0 4px 20px rgba(200,16,46,0.08);margin-bottom:2rem;border:1px solid var(--g200)}
+.filter-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:1rem;align-items:end}
+.res-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.res-card{background:white;border-radius:18px;padding:1.75rem;box-shadow:0 4px 20px rgba(200,16,46,0.08);border:1px solid var(--g200)}
+.res-title{font-weight:700;font-size:1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:8px;color:var(--blk)}
+.res-badge{background:var(--red-p);color:var(--red);font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:100px}
+.donor-item,.hosp-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;margin-bottom:8px;border:1px solid var(--g200);transition:all var(--tr)}
+.donor-item:hover,.hosp-item:hover{border-color:var(--red-m);background:var(--red-p)}
+.d-av{width:40px;height:40px;border-radius:50%;background:var(--red);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.875rem;flex-shrink:0}
+.h-ic{width:40px;height:40px;border-radius:10px;background:var(--red-p);font-size:1.2rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.d-inf{flex:1}
+.d-nm{font-weight:600;font-size:0.9rem;color:var(--blk)}
+.d-mt{font-size:0.8rem;color:var(--g600)}
+.avail{display:inline-block;background:#EBF8F2;color:var(--ok);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:100px}
+.unavail{display:inline-block;background:var(--g100);color:var(--g600);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:100px}
+.contact-btn{padding:6px 12px;border-radius:8px;background:var(--red);color:white;border:none;cursor:pointer;font-size:0.78rem;font-weight:600;transition:all var(--tr)}
+.contact-btn:hover{background:var(--red-d)}
+.em-mode-btn{width:100%;padding:13px;border-radius:12px;background:linear-gradient(135deg,#FF2D55,var(--red));color:white;border:none;cursor:pointer;font-weight:700;font-size:0.95rem;margin-top:1rem;animation:pulse 2s infinite;transition:all var(--tr)}
+.em-mode-btn:hover{transform:scale(1.02)}
+.gps-bar{background:linear-gradient(135deg,var(--red),#FF2D55);color:white;border-radius:16px;padding:1.25rem 1.75rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;cursor:pointer;transition:all var(--tr)}
+.gps-bar:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(200,16,46,0.3)}
+/* Donor card */
+.donor-card{background:linear-gradient(135deg,#7B091A,var(--red),var(--red-l));color:white;border-radius:18px;padding:1.75rem;position:relative;overflow:hidden;max-width:380px;margin:0 auto;box-shadow:0 20px 60px rgba(200,16,46,0.4)}
+.donor-card::before{position:absolute;right:-20px;top:-20px;font-size:9rem;opacity:0.08;line-height:1}
+.dc-hdr{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem}
+.dc-logo{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);border-radius:10px;padding:8px;font-size:1.4rem}
+.dc-bn{font-family:var(--fd);font-size:1.3rem;font-weight:700}
+.dc-bs{font-size:0.62rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.12em}
+.dc-name{font-family:var(--fd);font-size:1.6rem;margin-bottom:0.25rem}
+.dc-blood{display:inline-block;background:white;color:var(--red);font-family:var(--fd);font-size:2rem;font-weight:800;padding:3px 18px;border-radius:8px;margin-bottom:1.25rem}
+.dc-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.dc-fl{font-size:0.65rem;opacity:0.65;text-transform:uppercase;letter-spacing:0.08em}
+.dc-fv{font-size:0.875rem;font-weight:600;margin-top:1px}
+.dc-id{position:absolute;bottom:1.25rem;right:1.5rem;font-family:monospace;font-size:0.7rem;opacity:0.5;letter-spacing:0.08em}
+/* Dashboard */
+.dash{max-width:1200px;margin:0 auto;padding:2rem}
+.dash-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.dash-title{font-family:var(--fd);font-size:2rem;color:var(--blk);font-weight:700}
+.dash-user{display:flex;align-items:center;gap:10px}
+.dash-av{width:42px;height:42px;border-radius:50%;background:var(--red);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.dash-card{background:white;border-radius:18px;padding:2rem;box-shadow:0 4px 20px rgba(200,16,46,0.08);border:1px solid var(--g200)}
+.dash-card-title{font-weight:700;font-size:1rem;margin-bottom:1.25rem;color:var(--blk);display:flex;align-items:center;gap:8px}
+.stock-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem}
+.si{background:var(--g100);border-radius:10px;padding:0.75rem;text-align:center;border:1.5px solid transparent;transition:all var(--tr)}
+.si:hover{border-color:var(--red)}
+.si.low{border-color:var(--warn);background:#FFF8E1}
+.si.crit{border-color:var(--red);background:var(--red-p);animation:sitpulse 1.5s infinite}
+@keyframes sitpulse{0%,100%{opacity:1}50%{opacity:0.7}}
+.si-bg{font-family:var(--fd);font-size:1.1rem;font-weight:800;color:var(--red)}
+.si-u{font-size:1.4rem;font-weight:700}
+.si-l{font-size:0.65rem;color:var(--g600);text-transform:uppercase}
+.si-w{font-size:0.6rem;color:var(--warn);font-weight:700}
+.si-c{font-size:0.6rem;color:var(--red);font-weight:800}
+.stock-row{display:flex;gap:0.75rem;align-items:flex-end;margin-top:1rem}
+.stock-row .fg{margin-bottom:0;flex:1}
+.remind{background:var(--red-p);border:1px solid var(--red-m);border-radius:14px;padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1.25rem;margin-top:1.25rem}
+/* Admin */
+.admin-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 68px)}
+.admin-sb{background:var(--blk);padding:1.5rem;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto}
+.admin-sb-title{font-family:var(--fd);color:var(--red-l);font-size:1.1rem;margin-bottom:1.5rem;font-weight:700}
+.a-nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:4px;color:rgba(255,255,255,0.65);cursor:pointer;transition:all var(--tr);border:none;background:none;width:100%;text-align:left;font-size:0.875rem}
+.a-nav:hover,.a-nav.on{background:rgba(200,16,46,0.2);color:var(--red-l)}
+.admin-main{padding:2rem;background:var(--g100)}
+.a-sec{display:none}.a-sec.on{display:block}
+.a-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-bottom:2rem}
+.a-stat{background:white;border-radius:14px;padding:1.5rem;box-shadow:0 4px 20px rgba(200,16,46,0.07)}
+.a-stat-n{font-family:var(--fd);font-size:2rem;color:var(--red);font-weight:700}
+.a-stat-l{font-size:0.78rem;color:var(--g600);font-weight:600;margin-top:2px}
+.t-card{background:white;border-radius:16px;box-shadow:0 4px 20px rgba(200,16,46,0.07);overflow:hidden;margin-bottom:2rem}
+.t-hd{padding:1.25rem 1.5rem;font-weight:700;font-size:1rem;border-bottom:1px solid var(--g200);display:flex;justify-content:space-between;align-items:center;color:var(--blk)}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;background:var(--g100);color:var(--g600);font-weight:700}
+td{padding:12px 16px;font-size:0.875rem;border-bottom:1px solid var(--g200);color:var(--g800)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--red-p)}
+.badge{display:inline-block;padding:2px 10px;border-radius:100px;font-size:0.72rem;font-weight:700}
+.b-ok{background:#EBF8F2;color:var(--ok)}.b-warn{background:#FFF8E1;color:var(--warn)}.b-red{background:var(--red-p);color:var(--red)}.b-blue{background:#EFF6FF;color:var(--info)}
+.act{padding:4px 10px;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;border:none;transition:all var(--tr);margin-right:4px}
+.act-ap{background:#EBF8F2;color:var(--ok)}.act-ap:hover{background:var(--ok);color:white}
+.act-rj{background:var(--red-p);color:var(--red)}.act-rj:hover{background:var(--red);color:white}
+.act-rm{background:var(--g100);color:var(--g600)}.act-rm:hover{background:var(--g800);color:white}
+.state-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.state-card{background:white;border-radius:12px;padding:1rem;box-shadow:0 4px 16px rgba(200,16,46,0.06);border:1px solid var(--g200);text-align:center;transition:all var(--tr)}
+.state-card:hover{border-color:var(--red)}
+.state-name{font-weight:700;font-size:0.82rem;margin-bottom:6px;color:var(--blk)}
+.state-stock{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.sb{font-size:0.65rem;padding:2px 5px;border-radius:4px;font-weight:700;background:var(--red-p);color:var(--red)}
+/* Donor profile */
+.profile-card{background:white;border-radius:18px;padding:2.5rem;box-shadow:0 4px 20px rgba(200,16,46,0.08);border:1px solid var(--g200);max-width:780px;margin:2rem auto}
+.profile-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.profile-title{font-family:var(--fd);font-size:2rem;color:var(--red);font-weight:700}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.p-item{background:var(--g100);padding:1rem;border-radius:12px}
+.p-item-l{font-size:0.7rem;color:var(--g600);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+/* Footer */
+.footer{background:var(--blk);color:white;padding:4rem 2rem 2rem}
+.footer-g{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.f-brand{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:white;margin-bottom:0.75rem}
+.f-desc{font-size:0.875rem;color:rgba(255,255,255,0.45);line-height:1.75;margin-bottom:1.5rem}
+.f-contact{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:rgba(255,255,255,0.55);margin-bottom:8px}
+.f-head{font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--red-l);margin-bottom:1rem}
+.f-link{display:block;font-size:0.875rem;color:rgba(255,255,255,0.45);cursor:pointer;margin-bottom:8px;transition:color var(--tr)}
+.f-link:hover{color:white}
+.f-btm{max-width:1200px;margin:0 auto;padding-top:2rem;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.f-copy{font-size:0.78rem;color:rgba(255,255,255,0.35)}
+/* Responsive */
+@media(max-width:1024px){
+  #auth-screen.active{grid-template-columns:1fr}
+  .auth-left{min-height:280px;padding:2rem}
+  .al-title{font-size:2.2rem}
+  .auth-right{padding:2rem;min-height:auto}
+  .al-drop{display:none}
+  .hero-c{grid-template-columns:1fr;text-align:center}
+  .hero-cta{justify-content:center}
+  .hero-vis{display:none}
+  .stats-i{grid-template-columns:repeat(2,1fr)}
+  .steps-grid{grid-template-columns:1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .res-row{grid-template-columns:1fr}
+  .footer-g{grid-template-columns:1fr 1fr}
+  .admin-layout{grid-template-columns:1fr}
+  .admin-sb{position:relative;height:auto;display:flex;gap:0.5rem;flex-wrap:wrap}
+  .a-cards{grid-template-columns:repeat(2,1fr)}
+  .filter-row{grid-template-columns:1fr 1fr}
+  .an-row{grid-template-columns:1fr}
+  .state-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:768px){
+  .n-links{display:none}
+  .n-ham{display:flex}
+  .filter-row{grid-template-columns:1fr}
+  .bg-grid{grid-template-columns:repeat(4,1fr)}
+  .stock-grid{grid-template-columns:repeat(4,1fr)}
+  .footer-g{grid-template-columns:1fr}
+  .state-grid{grid-template-columns:repeat(2,1fr)}
+  .a-cards{grid-template-columns:1fr 1fr}
+  .f2{grid-template-columns:1fr}
+  .f-full{grid-column:1}
+  .f-sec{grid-column:1}
+  .fg-row{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .bg-grid,.stock-grid{grid-template-columns:repeat(2,1fr)}
+  .al-stats{grid-template-columns:1fr 1fr 1fr}
+  .auth-right{padding:1.25rem}
+  .role-row{gap:0.5rem}
+  .p-grid{grid-template-columns:1fr}
+  .f2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ TOAST ══════════ -->
+<div id="toasts"></div>
+
+<!-- ══════════ AUTH SCREEN ══════════ -->
+<div id="auth-screen" class="screen active">
+  <!-- LEFT -->
+  <div class="auth-left">
+    <div class="al-brand">
+      <div class="al-icon">🩸</div>
+      <span class="al-name">BloodBridge</span>
+    </div>
+    <div class="al-drop">
+      <svg width="120" height="150" viewBox="0 0 100 130" fill="white" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 5 C50 5 10 60 10 85 C10 108 28 125 50 125 C72 125 90 108 90 85 C90 60 50 5 50 5Z"/>
+      </svg>
+    </div>
+    <div class="al-hero">
+      <div class="al-eyebrow">National Blood Bank Network</div>
+      <h1 class="al-title">Every Drop<br>Builds a<br>Bridge.</h1>
+      <p class="al-sub">Join India's most trusted blood donor network. Connect donors, hospitals, and lives — in real time, 24/7.</p>
+    </div>
+    <div class="al-stats">
+      <div class="al-stat"><div class="al-stat-n" id="ls-d">7</div><div class="al-stat-l">Donors</div></div>
+      <div class="al-stat"><div class="al-stat-n" id="ls-h">3</div><div class="al-stat-l">Hospitals</div></div>
+      <div class="al-stat"><div class="al-stat-n" id="ls-u">351</div><div class="al-stat-l">Units</div></div>
+    </div>
+  </div>
+  <!-- RIGHT -->
+  <div class="auth-right">
+    <div class="auth-wrap">
+      <div class="auth-tabs">
+        <button class="auth-tab on" id="tab-in" onclick="switchAuthTab('in')">Sign In</button>
+        <button class="auth-tab" id="tab-up" onclick="switchAuthTab('up')">Create Account</button>
+      </div>
+
+      <!-- SIGN IN -->
+      <div class="auth-panel on" id="panel-in">
+        <h2 class="auth-h">Welcome <span>back.</span></h2>
+        <p class="auth-sub">Sign in to your BloodBridge account to continue.</p>
+        <div class="role-row">
+          <div class="rc on" id="lr-donor" onclick="setLoginRole('donor')"><span class="rc-icon">🧑</span><span class="rc-label">Donor</span></div>
+          <div class="rc" id="lr-hospital" onclick="setLoginRole('hospital')"><span class="rc-icon">🏥</span><span class="rc-label">Hospital</span></div>
+          <div class="rc" id="lr-admin" onclick="setLoginRole('admin')"><span class="rc-icon">⚙️</span><span class="rc-label">Admin</span></div>
+        </div>
+        <form onsubmit="doLogin(event)">
+          <div class="fg">
+            <label>Email or Phone</label>
+            <div class="fi"><span class="fi-icon">✉️</span><input type="text" id="l-email" placeholder="Enter email or phone" required autocomplete="username"></div>
+          </div>
+          <div class="fg">
+            <label>Password</label>
+            <div class="fi"><span class="fi-icon">🔒</span><input type="password" id="l-pw" placeholder="Enter your password" required autocomplete="current-password"><button type="button" class="pw-eye" onclick="toggleEye('l-pw',this)">👁️</button></div>
+          </div>
+          <div style="text-align:right;margin:-0.5rem 0 1rem"><a style="font-size:0.8rem;color:var(--red);cursor:pointer;font-weight:600">Forgot password?</a></div>
+          <button type="submit" class="btn-auth">Sign In to BloodBridge →</button>
+        </form>
+        <div class="notice-info" style="margin-top:1rem">
+          <strong>Demo — Admin:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c5a4a1a8acab85a7a9aaaaa1a7b7aca1a2a0ebacab">[email&#160;protected]</a> / admin123 &nbsp;|&nbsp; <strong>Donor:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c4b6a5acb1a884a1a9a5ada8eaa7aba9">[email&#160;protected]</a> / donor123 &nbsp;|&nbsp; <strong>Hospital:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1d7c7474706e5d7978717574337a726b337473">[email&#160;protected]</a> / hosp123
+        </div>
+        <div class="switch-txt">New here? <a onclick="switchAuthTab('up')">Create a free account</a></div>
+      </div>
+
+      <!-- SIGN UP -->
+      <div class="auth-panel" id="panel-up">
+        <h2 class="auth-h">Join <span>BloodBridge.</span></h2>
+        <p class="auth-sub">Choose your account type to get started.</p>
+        <div class="role-row">
+          <div class="rc on" id="ur-donor" onclick="setSignupRole('donor')"><span class="rc-icon">🧑</span><span class="rc-label">Donor</span></div>
+          <div class="rc" id="ur-hospital" onclick="setSignupRole('hospital')"><span class="rc-icon">🏥</span><span class="rc-label">Hospital</span></div>
+          <div class="rc" id="ur-admin" onclick="setSignupRole('admin')"><span class="rc-icon">⚙️</span><span class="rc-label">Admin</span></div>
+        </div>
+
+        <!-- Donor Signup -->
+        <form id="form-donor-signup" onsubmit="doRegisterDonor(event)">
+          <div class="sec-lbl">Personal Info</div>
+          <div class="fg-row">
+            <div class="fg"><label>Full Name *</label><div class="fi"><span class="fi-icon">👤</span><input type="text" id="su-name" placeholder="Full name" required></div></div>
+            <div class="fg"><label>Age *</label><div class="fi"><span class="fi-icon">🎂</span><input type="number" id="su-age" placeholder="18–65" min="18" max="65" required></div></div>
+          </div>
+          <div class="fg-row">
+            <div class="fg"><label>Gender *</label><div class="fi"><span class="fi-icon">⚧</span><select id="su-gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div></div>
+            <div class="fg"><label>Blood Group *</label><div class="fi"><span class="fi-icon">🩸</span><select id="su-blood" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+          </div>
+          <div class="sec-lbl">Contact</div>
+          <div class="fg-row">
+            <div class="fg"><label>Phone *</label><div class="fi"><span class="fi-icon">📞</span><input type="tel" id="su-phone" placeholder="+91 XXXXX XXXXX" required></div></div>
+            <div class="fg"><label>Email</label><div class="fi"><span class="fi-icon">✉️</span><input type="email" id="su-email" placeholder="you@email.com"></div></div>
+          </div>
+          <div class="fg-row">
+            <div class="fg"><label>City *</label><div class="fi"><span class="fi-icon">🏙️</span><input type="text" id="su-city" placeholder="Your city" required></div></div>
+            <div class="fg"><label>State *</label><div class="fi"><span class="fi-icon">🗺️</span><select id="su-state" required><option value="">Select</option><option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option></select></div></div>
+          </div>
+          <div class="sec-lbl">Donation History</div>
+          <div class="fg-row">
+            <div class="fg"><label>Last Donation Date</label><div class="fi"><span class="fi-icon">📅</span><input type="date" id="su-last" onchange="checkElig()"></div></div>
+            <div class="fg"><label>Availability *</label><div class="fi"><span class="fi-icon">✅</span><select id="su-avail" required><option value="">Select</option><option value="Available">Available</option><option value="Not Available">Not Available</option></select></div></div>
+          </div>
+          <div id="elig-msg" style="display:none" class="elig ok"></div>
+          <div class="sec-lbl">Security</div>
+          <div class="fg-row">
+            <div class="fg"><label>Password *</label><div class="fi"><span class="fi-icon">🔒</span><input type="password" id="su-pw" placeholder="Min 6 chars" required minlength="6"><button type="button" class="pw-eye" onclick="toggleEye('su-pw',this)">👁️</button></div></div>
+            <div class="fg"><label>Confirm Password *</label><div class="fi"><span class="fi-icon">🔒</span><input type="password" id="su-cpw" placeholder="Repeat password" required minlength="6"><button type="button" class="pw-eye" onclick="toggleEye('su-cpw',this)">👁️</button></div></div>
+          </div>
+          <button type="submit" class="btn-auth">🩸 Register & Get Donor ID →</button>
+        </form>
+
+        <!-- Hospital Signup -->
+        <form id="form-hosp-signup" style="display:none" onsubmit="doRegisterHospital(event)">
+          <div class="fg"><label>Hospital Name *</label><div class="fi"><span class="fi-icon">🏥</span><input type="text" id="hs-name" placeholder="Full hospital name" required></div></div>
+          <div class="fg-row">
+            <div class="fg"><label>License Number *</label><div class="fi"><span class="fi-icon">📋</span><input type="text" id="hs-lic" placeholder="Medical license no." required></div></div>
+            <div class="fg"><label>Contact Number *</label><div class="fi"><span class="fi-icon">📞</span><input type="tel" id="hs-phone" placeholder="+91 XXXXX" required></div></div>
+          </div>
+          <div class="fg"><label>Email *</label><div class="fi"><span class="fi-icon">✉️</span><input type="email" id="hs-email" placeholder="hospital@email.com" required></div></div>
+          <div class="fg-row">
+            <div class="fg"><label>City *</label><div class="fi"><span class="fi-icon">🏙️</span><input type="text" id="hs-city" placeholder="City" required></div></div>
+            <div class="fg"><label>State *</label><div class="fi"><span class="fi-icon">🗺️</span><select id="hs-state" required><option value="">Select</option><option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option></select></div></div>
+          </div>
+          <div class="fg-row">
+            <div class="fg"><label>Password *</label><div class="fi"><span class="fi-icon">🔒</span><input type="password" id="hs-pw" placeholder="Min 6 chars" required minlength="6"><button type="button" class="pw-eye" onclick="toggleEye('hs-pw',this)">👁️</button></div></div>
+            <div class="fg"><label>Confirm Password *</label><div class="fi"><span class="fi-icon">🔒</span><input type="password" id="hs-cpw" placeholder="Repeat" required minlength="6"><button type="button" class="pw-eye" onclick="toggleEye('hs-cpw',this)">👁️</button></div></div>
+          </div>
+          <div class="notice-blue">ℹ️ Hospital registration requires admin approval within 24–48 hours.</div>
+          <button type="submit" class="btn-auth" style="margin-top:1rem">🏥 Submit for Approval →</button>
+        </form>
+
+        <!-- Admin Signup -->
+        <div id="form-admin-signup" style="display:none;text-align:center;padding:2rem 0">
+          <div style="font-size:3rem;margin-bottom:1rem">🔐</div>
+          <h3 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:0.5rem">Admin Access Only</h3>
+          <p style="color:var(--g600);font-size:0.9rem;line-height:1.6">Admin accounts are created internally. Please use the demo credentials to sign in.</p>
+          <div class="notice-info" style="margin-top:1rem;text-align:left"><strong>Demo Admin:</strong> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c2a3a6afabac82a0aeadada6a0b0aba6a5a7ecabac">[email&#160;protected]</a> / admin123</div>
+          <button class="btn-auth" style="margin-top:1rem" onclick="switchAuthTab('in');setLoginRole('admin')">Sign In as Admin →</button>
+        </div>
+
+        <div class="switch-txt">Already have an account? <a onclick="switchAuthTab('in')">Sign in here</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="app-screen" class="screen">
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <div class="n-brand" onclick="showPage('home')">
+      <div class="n-icon">🩸</div>
+      <span class="n-name">BloodBridge</span>
+    </div>
+    <div class="n-links" id="nav-links">
+      <button class="nl on" id="nav-home" onclick="showPage('home')">Home</button>
+      <button class="nl" id="nav-donor-reg" onclick="showPage('donor-reg')">Register Donor</button>
+      <button class="nl" id="nav-hosp-reg" onclick="showPage('hosp-reg')">Register Hospital</button>
+      <button class="nl" id="nav-search" onclick="showPage('search')">Search Blood</button>
+      <button class="nl" id="nav-profile" style="display:none" onclick="showPage('profile')">👤 My Profile</button>
+      <button class="nl" id="nav-hosp-dash" style="display:none" onclick="showPage('hosp-dash')">🏥 My Dashboard</button>
+      <button class="nl" id="nav-admin" style="display:none" onclick="showPage('admin')">⚙️ Admin Panel</button>
+      <button class="n-em" onclick="openModal('modal-emergency')">🚨 Emergency</button>
+      <button class="btn-out" id="nav-signout" onclick="doSignOut()">Sign Out</button>
+      <button class="nl" style="background:var(--red-p);color:var(--red);padding:7px 12px" onclick="toggleLang()" id="lang-btn">हिं</button>
+    </div>
+    <button class="n-ham" id="hamburger" onclick="toggleMobNav()"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob-nav" id="mob-nav">
+    <button class="mob-lnk" onclick="showPage('home');closeMobNav()">🏠 Home</button>
+    <button class="mob-lnk" onclick="showPage('donor-reg');closeMobNav()">🩸 Register as Donor</button>
+    <button class="mob-lnk" onclick="showPage('search');closeMobNav()">🔍 Search Blood</button>
+    <button class="mob-lnk" style="color:var(--red);font-weight:700" onclick="openModal('modal-emergency');closeMobNav()">🚨 Emergency Request</button>
+    <button class="mob-lnk" onclick="doSignOut()">🚪 Sign Out</button>
+  </div>
+
+  <!-- ── HOME PAGE ── -->
+  <div id="page-home" class="page on">
+    <section class="hero">
+      <div class="hero-c">
+        <div>
+          <div class="hero-tag"><div class="h-dot"></div><span id="ht-tag">India's Premier Blood Bank Network</span></div>
+          <h1 class="hero-title"><span id="ht-t1">Donate Blood,</span><br><span class="acc" id="ht-t2">Build a Bridge.</span></h1>
+          <p class="hero-sub" id="ht-sub">Every drop matters. BloodBridge connects donors and hospitals across India in real time — saving lives, one unit at a time.</p>
+          <div class="hero-cta">
+            <button class="btn-p" onclick="showPage('donor-reg')">❤️ <span id="ht-b1">Become a Donor</span></button>
+            <button class="btn-em" onclick="openModal('modal-emergency')">🚨 <span id="ht-b2">Emergency Request</span></button>
+            <button class="btn-s" onclick="showPage('search')">🔍 <span id="ht-b3">Find Blood</span></button>
+          </div>
+        </div>
+        <div class="hero-vis">
+          <div class="h-drop"><span class="h-drop-i">🩸</span></div>
+          <div class="mini-stats">
+            <div class="ms"><div class="ms-n" id="hms-d">0</div><div class="ms-l">Donors</div></div>
+            <div class="ms"><div class="ms-n" id="hms-h">0</div><div class="ms-l">Hospitals</div></div>
+            <div class="ms"><div class="ms-n" id="hms-u">0</div><div class="ms-l">Units</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="stats-band">
+      <div class="stats-i">
+        <div class="sc"><div class="sc-icon">👥</div><div class="sc-n" id="st-d">0</div><div class="sc-l">Registered Donors</div></div>
+        <div class="sc"><div class="sc-icon">🏥</div><div class="sc-n" id="st-h">0</div><div class="sc-l">Partner Hospitals</div></div>
+        <div class="sc"><div class="sc-icon">🩸</div><div class="sc-n" id="st-u">0</div><div class="sc-l">Blood Units Available</div></div>
+        <div class="sc"><div class="sc-icon">🚑</div><div class="sc-n" id="st-s">0</div><div class="sc-l">Lives Saved</div></div>
+      </div>
+    </div>
+    <section class="sec" style="background:white">
+      <div class="sec-i">
+        <div class="sec-hd"><div class="sec-tag">Blood Groups</div><h2 class="sec-title">Available Blood Types</h2><p class="sec-sub">Live availability across our hospital network</p></div>
+        <div class="bg-grid" id="bg-grid"></div>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="sec-i">
+        <div class="sec-hd"><div class="sec-tag">How It Works</div><h2 class="sec-title">Simple. Fast. Life-saving.</h2><p class="sec-sub">Three steps to save a life through BloodBridge</p></div>
+        <div class="steps-grid">
+          <div class="step"><div class="step-n">1</div><div class="step-icon">📝</div><div class="step-title">Register as Donor</div><div class="step-desc">Fill in your details, blood group, and location. Get your unique Digital Donor ID instantly.</div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-icon">📍</div><div class="step-title">GPS Matched</div><div class="step-desc">Location-based matching connects patients with the nearest compatible donors and hospitals in real time.</div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-icon">❤️</div><div class="step-title">Donate & Save Lives</div><div class="step-desc">Donate, get your automatic 90-day reminder, and track the lives you have helped save.</div></div>
+        </div>
+      </div>
+    </section>
+    <footer class="footer">
+      <div class="footer-g">
+        <div>
+          <div class="f-brand">🩸 BloodBridge</div>
+          <p class="f-desc">India's National Blood Donor & Hospital Blood Bank Management System — connecting donors, hospitals, and lives.</p>
+          <div class="f-contact">📞 Helpline: 1800-180-BLOOD</div>
+          <div class="f-contact">✉️ support@bloodbridge.in</div>
+          <div class="f-contact">📍 Ministry of Health, New Delhi — 110001</div>
+          <div class="f-contact">🕐 24/7 Emergency Support</div>
+        </div>
+        <div>
+          <div class="f-head">Quick Links</div>
+          <span class="f-link" onclick="showPage('donor-reg')">Register as Donor</span>
+          <span class="f-link" onclick="showPage('search')">Search Blood</span>
+          <span class="f-link" onclick="openModal('modal-emergency')">Emergency Request</span>
+        </div>
+        <div>
+          <div class="f-head">Information</div>
+          <span class="f-link">Eligibility Criteria</span>
+          <span class="f-link">Donation Process</span>
+          <span class="f-link">Blood Group Guide</span>
+          <span class="f-link">FAQs</span>
+        </div>
+        <div>
+          <div class="f-head">Blood Groups</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">A+</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">A-</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">B+</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">B-</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">AB+</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">AB-</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">O+</div>
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:white;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center">O-</div>
+          </div>
+        </div>
+      </div>
+      <div class="f-btm">
+        <div class="f-copy">© 2024 BloodBridge — National Blood Bank Management System. Government of India Initiative.</div>
+        <div class="f-copy">Built with ❤️ for a healthier India</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ── DONOR REGISTER PAGE ── -->
+  <div id="page-donor-reg" class="page">
+    <div class="sec"><div class="form-page">
+      <div class="form-card">
+        <h1>🩸 Donor Registration</h1>
+        <p class="sub">Register as a blood donor and receive your unique Digital Donor ID card.</p>
+        <form onsubmit="submitDonorReg(event)">
+          <div class="f2">
+            <div class="f-sec">Personal Information</div>
+            <div class="fg"><label>Full Name *</label><input class="f-input" type="text" id="dr-name" placeholder="Your full name" required></div>
+            <div class="fg"><label>Age *</label><input class="f-input" type="number" id="dr-age" placeholder="18–65" min="18" max="65" required></div>
+            <div class="fg"><label>Gender *</label><select class="f-input" id="dr-gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="fg"><label>Blood Group *</label><select class="f-input" id="dr-blood" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="f-sec">Contact Details</div>
+            <div class="fg"><label>Phone *</label><input class="f-input" type="tel" id="dr-phone" placeholder="+91 XXXXX XXXXX" required></div>
+            <div class="fg"><label>Email</label><input class="f-input" type="email" id="dr-email" placeholder="you@email.com"></div>
+            <div class="fg"><label>City *</label><input class="f-input" type="text" id="dr-city" placeholder="Your city" required></div>
+            <div class="fg"><label>State *</label><select class="f-input" id="dr-state" required><option value="">Select</option><option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option></select></div>
+            <div class="f-sec">Donation History</div>
+            <div class="fg"><label>Last Donation Date</label><input class="f-input" type="date" id="dr-last" onchange="checkDRElig()"></div>
+            <div class="fg"><label>Availability *</label><select class="f-input" id="dr-avail" required><option value="">Select</option><option value="Available">Available</option><option value="Not Available">Not Available</option></select></div>
+            <div id="dr-elig" class="elig ok f-full" style="display:none"></div>
+            <div class="f-sec">Security</div>
+            <div class="fg"><label>Password *</label><input class="f-input" type="password" id="dr-pw" placeholder="Min 6 chars" required minlength="6"></div>
+            <div class="fg"><label>Confirm Password *</label><input class="f-input" type="password" id="dr-cpw" placeholder="Repeat password" required minlength="6"></div>
+          </div>
+          <button type="submit" class="btn-p" style="width:100%;margin-top:1.5rem;justify-content:center;padding:14px">✅ Register & Get Donor ID</button>
+        </form>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── HOSPITAL REGISTER PAGE ── -->
+  <div id="page-hosp-reg" class="page">
+    <div class="sec"><div class="form-page">
+      <div class="form-card">
+        <h1>🏥 Hospital Registration</h1>
+        <p class="sub">Register your hospital to manage blood stock and connect with donors nationwide.</p>
+        <form onsubmit="submitHospReg(event)">
+          <div class="f2">
+            <div class="f-sec">Hospital Details</div>
+            <div class="fg f-full"><label>Hospital Name *</label><input class="f-input" type="text" id="hr-name" placeholder="Full hospital name" required></div>
+            <div class="fg"><label>License Number *</label><input class="f-input" type="text" id="hr-lic" placeholder="Medical license no." required></div>
+            <div class="fg"><label>Contact Number *</label><input class="f-input" type="tel" id="hr-phone" placeholder="+91 XXXXX XXXXX" required></div>
+            <div class="fg f-full"><label>Email *</label><input class="f-input" type="email" id="hr-email" placeholder="hospital@email.com" required></div>
+            <div class="fg"><label>City *</label><input class="f-input" type="text" id="hr-city" placeholder="City" required></div>
+            <div class="fg"><label>State *</label><select class="f-input" id="hr-state" required><option value="">Select</option><option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option></select></div>
+            <div class="f-sec">Security</div>
+            <div class="fg"><label>Password *</label><input class="f-input" type="password" id="hr-pw" placeholder="Min 6 chars" required minlength="6"></div>
+            <div class="fg"><label>Confirm Password *</label><input class="f-input" type="password" id="hr-cpw" placeholder="Repeat password" required minlength="6"></div>
+          </div>
+          <div class="notice-blue" style="margin-top:1rem">ℹ️ Hospital registration requires admin approval within 24–48 hours.</div>
+          <button type="submit" class="btn-p" style="width:100%;margin-top:1.25rem;justify-content:center;padding:14px">🏥 Submit for Approval</button>
+        </form>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── SEARCH PAGE ── -->
+  <div id="page-search" class="page">
+    <div class="sec"><div class="sec-i">
+      <div class="sec-hd"><div class="sec-tag">Find Blood</div><h2 class="sec-title">Search Donors & Blood Banks</h2><p class="sec-sub">Find available donors and hospitals near you instantly</p></div>
+      <div class="gps-bar" onclick="useGPS()">
+        <span style="font-size:2rem">📍</span>
+        <div style="flex:1"><div style="font-weight:700;font-size:1rem">GPS Location Matching</div><div style="font-size:0.85rem;opacity:0.85">Auto-detect your location to find the nearest donors & hospitals</div></div>
+        <button class="btn-p" style="pointer-events:none;flex-shrink:0">Detect Location</button>
+      </div>
+      <div class="search-filters">
+        <div class="filter-row">
+          <div class="fg" style="margin:0"><label>Blood Group</label><select class="f-input" id="s-blood"><option value="">All Groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="fg" style="margin:0"><label>State</label><select class="f-input" id="s-state"><option value="">All States</option><option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option></select></div>
+          <div class="fg" style="margin:0"><label>City</label><input class="f-input" type="text" id="s-city" placeholder="Enter city name"></div>
+          <div><button class="btn-p" onclick="doSearch()" style="height:45px;padding:0 20px">🔍 Search</button></div>
+        </div>
+      </div>
+      <div id="search-results" style="display:none" class="res-row">
+        <div class="res-card">
+          <div class="res-title">👥 Available Donors <span class="res-badge" id="res-dc">0</span></div>
+          <div id="donors-list"></div>
+          <button class="em-mode-btn" onclick="sendEmAlert()">🚨 Emergency Mode — Notify All Matching Donors</button>
+        </div>
+        <div class="res-card">
+          <div class="res-title">🏥 Hospitals with Blood <span class="res-badge" id="res-hc">0</span></div>
+          <div id="hosps-list"></div>
+        </div>
+      </div>
+      <div id="search-empty" style="display:none;text-align:center;padding:3rem;color:var(--g600)">
+        <div style="font-size:4rem;margin-bottom:1rem">🔍</div>
+        <div style="font-size:1.1rem;font-weight:600">No results found</div>
+        <div style="font-size:0.9rem;margin-top:0.5rem">Try broadening your filters or use Emergency Mode</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       HOSPITAL COMMAND CENTER — Full Dashboard (shown on hospital login)
+       ══════════════════════════════════════════════════════════════ -->
+  <div id="page-hosp-dash" class="page" style="padding-top:0;background:#F6F7F9">
+
+    <!-- ── HCC STYLES (scoped inside this page) ── -->
+    <style>
+    /* ── HCC Shell ── */
+    #hcc-shell { display:flex; min-height:100vh; }
+
+    /* ── HCC Sidebar ── */
+    #hcc-sidebar {
+      width:240px; background:#0D1B2A; position:fixed; top:0; left:0; bottom:0;
+      display:flex; flex-direction:column; z-index:500; overflow:hidden;
+      transition:transform .25s cubic-bezier(.4,0,.2,1);
+    }
+    #hcc-sidebar::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:180px;
+      background:linear-gradient(180deg,rgba(196,18,48,.14) 0%,transparent 100%);
+      pointer-events:none;
+    }
+    .hcc-sb-hdr { padding:1.4rem 1.25rem 1.1rem; border-bottom:1px solid rgba(255,255,255,.07); position:relative; }
+    .hcc-sb-logo { display:flex; align-items:center; gap:9px; margin-bottom:.6rem; }
+    .hcc-sb-lmark { width:36px; height:36px; background:linear-gradient(135deg,#8B0C21,#C41230); border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:1rem; box-shadow:0 4px 12px rgba(196,18,48,.4); flex-shrink:0; }
+    .hcc-sb-lname { font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:white; font-weight:700; line-height:1.1; }
+    .hcc-sb-lsub { font-size:.6rem; color:rgba(255,255,255,.4); letter-spacing:.07em; text-transform:uppercase; }
+    .hcc-hosp-pill { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); border-radius:8px; padding:.55rem .85rem; display:flex; align-items:center; gap:8px; }
+    .hcc-hosp-av { width:26px; height:26px; background:linear-gradient(135deg,#8B0C21,#C41230); border-radius:6px; font-size:.7rem; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; flex-shrink:0; }
+    .hcc-hosp-nm { font-size:.75rem; font-weight:600; color:rgba(255,255,255,.88); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hcc-hosp-rl { font-size:.6rem; color:rgba(255,255,255,.38); }
+
+    .hcc-sb-nav { flex:1; padding:.85rem .65rem; overflow-y:auto; scrollbar-width:none; }
+    .hcc-sb-nav::-webkit-scrollbar { display:none; }
+    .hcc-sec-lbl { font-size:.58rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.26); padding:.4rem .6rem .28rem; margin-top:.4rem; }
+    .hcc-nl {
+      display:flex; align-items:center; gap:9px; padding:.55rem .7rem;
+      border-radius:7px; color:rgba(255,255,255,.52); cursor:pointer;
+      transition:all .15s ease; margin-bottom:2px; font-size:.82rem; font-weight:500;
+      border:none; background:none; width:100%; text-align:left;
+    }
+    .hcc-nl:hover { background:rgba(255,255,255,.06); color:rgba(255,255,255,.85); }
+    .hcc-nl.on { background:linear-gradient(135deg,rgba(196,18,48,.26),rgba(196,18,48,.16)); color:white; border:1px solid rgba(196,18,48,.28); }
+    .hcc-nl.on .hcc-ni { color:#FF6B85; }
+    .hcc-ni { font-size:.9rem; width:18px; text-align:center; flex-shrink:0; }
+    .hcc-nbadge { margin-left:auto; background:#C41230; color:white; font-size:.58rem; font-weight:700; padding:1px 6px; border-radius:100px; min-width:16px; text-align:center; animation:hcc-bpulse 2s infinite; }
+    @keyframes hcc-bpulse { 0%,100%{box-shadow:0 0 0 0 rgba(196,18,48,.6)}50%{box-shadow:0 0 0 5px rgba(196,18,48,0)} }
+    .hcc-sb-ftr { padding:.6rem; border-top:1px solid rgba(255,255,255,.07); }
+    .hcc-logout { display:flex; align-items:center; gap:9px; padding:.6rem .7rem; border-radius:7px; color:rgba(255,100,100,.7); cursor:pointer; transition:all .15s ease; font-size:.82rem; font-weight:500; border:none; background:none; width:100%; text-align:left; }
+    .hcc-logout:hover { background:rgba(196,18,48,.12); color:#FF6B85; }
+
+    /* ── HCC Main ── */
+    #hcc-main { margin-left:240px; flex:1; min-width:0; display:flex; flex-direction:column; min-height:100vh; }
+
+    /* ── HCC Topbar ── */
+    #hcc-topbar {
+      position:sticky; top:0; z-index:100; background:rgba(255,255,255,.96);
+      backdrop-filter:blur(12px); border-bottom:1px solid #EAECF0; height:62px;
+      display:flex; align-items:center; padding:0 1.75rem; gap:1rem;
+      box-shadow:0 1px 0 #EAECF0,0 1px 3px rgba(0,0,0,.06);
+    }
+    #hcc-topbar .hcc-tl { flex:1; display:flex; align-items:center; gap:.85rem; }
+    #hcc-topbar-title { font-family:'Cormorant Garamond',serif; font-size:1.3rem; color:#101828; letter-spacing:-.01em; }
+    #hcc-topbar-bc { font-size:.72rem; color:#98A2B3; }
+    #hcc-topbar .hcc-tr { display:flex; align-items:center; gap:.6rem; }
+    .hcc-lic-badge { display:inline-flex; align-items:center; gap:5px; background:#ECFDF3; border:1px solid #A6F4C5; border-radius:100px; padding:3px 10px 3px 7px; font-size:.68rem; font-weight:600; color:#037A48; }
+    .hcc-lic-dot { width:6px; height:6px; background:#12B76A; border-radius:50%; animation:hcc-ldot 2s infinite; }
+    @keyframes hcc-ldot { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.85)} }
+    .hcc-notif-btn { position:relative; width:36px; height:36px; border-radius:8px; background:#F6F7F9; border:1px solid #EAECF0; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s ease; font-size:.95rem; }
+    .hcc-notif-btn:hover { background:#EAECF0; }
+    .hcc-notif-dot { position:absolute; top:5px; right:5px; width:7px; height:7px; background:#C41230; border-radius:50%; border:2px solid white; }
+    .hcc-profile-chip { display:flex; align-items:center; gap:7px; padding:3px 9px 3px 3px; background:#F6F7F9; border:1px solid #EAECF0; border-radius:100px; cursor:pointer; transition:all .15s ease; }
+    .hcc-profile-chip:hover { background:#EAECF0; }
+    .hcc-profile-av { width:28px; height:28px; background:linear-gradient(135deg,#8B0C21,#C41230); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:.7rem; font-weight:700; }
+    .hcc-profile-name { font-size:.75rem; font-weight:600; color:#344054; }
+    .hcc-ham { display:none; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:36px; height:36px; background:none; border:none; cursor:pointer; }
+    .hcc-ham span { display:block; width:20px; height:2px; background:#475467; border-radius:2px; transition:all .25s; }
+
+    /* ── HCC Content ── */
+    .hcc-content { flex:1; padding:1.75rem; }
+    .hcc-section { display:none; animation:hcc-fs .3s ease; }
+    .hcc-section.on { display:block; }
+    @keyframes hcc-fs { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+
+    /* Section header */
+    .hcc-sec-hdr { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:.85rem; }
+    .hcc-sec-title { font-family:'Cormorant Garamond',serif; font-size:1.6rem; color:#101828; letter-spacing:-.02em; line-height:1.1; }
+    .hcc-sec-sub { font-size:.8rem; color:#667085; margin-top:2px; }
+    .hcc-sec-acts { display:flex; gap:.5rem; flex-wrap:wrap; }
+
+    /* Cards */
+    .hcc-card { background:white; border-radius:14px; border:1px solid #EAECF0; box-shadow:0 1px 3px rgba(0,0,0,.07); overflow:hidden; }
+    .hcc-card-hdr { padding:1.1rem 1.4rem; border-bottom:1px solid #EAECF0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; }
+    .hcc-card-title { font-size:.88rem; font-weight:700; color:#1D2939; display:flex; align-items:center; gap:7px; }
+    .hcc-ctitle-icon { width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.82rem; flex-shrink:0; }
+    .hcc-icon-r { background:#FFF0F2; } .hcc-icon-g { background:#ECFDF3; } .hcc-icon-o { background:#FFFAEB; } .hcc-icon-b { background:#F0F9FF; } .hcc-icon-n { background:rgba(13,27,42,.07); }
+    .hcc-card-body { padding:1.4rem; }
+
+    /* KPI cards */
+    .hcc-kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1.1rem; margin-bottom:1.5rem; }
+    .hcc-kpi { background:white; border-radius:14px; border:1px solid #EAECF0; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:1.25rem 1.4rem; position:relative; overflow:hidden; transition:all .25s; }
+    .hcc-kpi:hover { box-shadow:0 8px 24px rgba(0,0,0,.1); transform:translateY(-2px); }
+    .hcc-kpi::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+    .hcc-kpi.r::before{background:linear-gradient(90deg,#C41230,#FF6B85)} .hcc-kpi.g::before{background:linear-gradient(90deg,#12B76A,#34D399)} .hcc-kpi.o::before{background:linear-gradient(90deg,#F79009,#FCD34D)} .hcc-kpi.b::before{background:linear-gradient(90deg,#0EA5E9,#7DD3FC)}
+    .hcc-kpi-r { display:flex; align-items:flex-start; justify-content:space-between; }
+    .hcc-kpi-lbl { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#667085; margin-bottom:.35rem; }
+    .hcc-kpi-val { font-family:'Cormorant Garamond',serif; font-size:2.2rem; line-height:1; color:#101828; letter-spacing:-.02em; }
+    .hcc-kpi-icon { width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+    .hcc-kpi-icon.r{background:#FFF0F2} .hcc-kpi-icon.g{background:#ECFDF3} .hcc-kpi-icon.o{background:#FFFAEB} .hcc-kpi-icon.b{background:#F0F9FF}
+    .hcc-kpi-chg { font-size:.68rem; font-weight:600; margin-top:.4rem; display:inline-flex; align-items:center; gap:2px; }
+    .hcc-kpi-chg.up{color:#12B76A}.hcc-kpi-chg.dn{color:#F04438}
+
+    /* Blood inventory cards */
+    .hcc-blood-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:.9rem; }
+    .hcc-bc { background:white; border-radius:14px; border:2px solid #EAECF0; padding:1.1rem; position:relative; overflow:hidden; transition:all .25s; cursor:pointer; }
+    .hcc-bc:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,.1); }
+    .hcc-bc.safe{border-color:#A6F4C5} .hcc-bc.moderate{border-color:#FEC84B} .hcc-bc.critical{border-color:#FCA5A0;animation:hcc-cpulse 2s infinite}
+    @keyframes hcc-cpulse{0%,100%{box-shadow:0 0 0 0 rgba(240,68,56,.2)}50%{box-shadow:0 0 0 6px rgba(240,68,56,0)}}
+    .hcc-bc-hdr { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.85rem; }
+    .hcc-btype { font-family:'Cormorant Garamond',serif; font-size:1.7rem; color:#101828; line-height:1; }
+    .hcc-bstatus { font-size:.58rem; font-weight:700; padding:2px 7px; border-radius:100px; text-transform:uppercase; letter-spacing:.06em; }
+    .hcc-bst-safe{background:#ECFDF3;color:#037A48;border:1px solid #A6F4C5} .hcc-bst-moderate{background:#FFFAEB;color:#92400E;border:1px solid #FEC84B} .hcc-bst-critical{background:#FEF3F2;color:#B42318;border:1px solid #FCA5A0}
+    .hcc-bunits { font-family:'Cormorant Garamond',serif; font-size:2.5rem; color:#101828; line-height:1; margin-bottom:.2rem; }
+    .hcc-bunits-lbl { font-size:.68rem; color:#98A2B3; text-transform:uppercase; letter-spacing:.06em; font-weight:600; }
+    .hcc-bbar { height:4px; background:#EAECF0; border-radius:100px; margin:.65rem 0; overflow:hidden; }
+    .hcc-bbar-fill { height:100%; border-radius:100px; transition:width 1s cubic-bezier(.4,0,.2,1); }
+    .hcc-bf-safe{background:linear-gradient(90deg,#12B76A,#34D399)} .hcc-bf-moderate{background:linear-gradient(90deg,#F79009,#FCD34D)} .hcc-bf-critical{background:linear-gradient(90deg,#F04438,#FF6B6B)}
+    .hcc-bmeta { display:flex; justify-content:space-between; font-size:.63rem; color:#98A2B3; font-weight:500; }
+    .hcc-bwarn { font-size:.63rem; color:#F79009; font-weight:600; display:flex; align-items:center; gap:2px; margin-top:3px; }
+    .hcc-bc-acts { display:flex; gap:3px; margin-top:.75rem; flex-wrap:wrap; }
+
+    /* Chips */
+    .hcc-chip { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; border-radius:100px; font-size:.63rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .hcc-chip-dot { width:5px; height:5px; border-radius:50%; }
+    .hcc-cs{background:#ECFDF3;color:#037A48}.hcc-cs .hcc-chip-dot{background:#12B76A}
+    .hcc-cm{background:#FFFAEB;color:#92400E}.hcc-cm .hcc-chip-dot{background:#F79009}
+    .hcc-cc{background:#FEF3F2;color:#B42318}.hcc-cc .hcc-chip-dot{background:#F04438}
+    .hcc-ci{background:#F0F9FF;color:#0369A1}.hcc-ci .hcc-chip-dot{background:#0EA5E9}
+    .hcc-cn{background:rgba(13,27,42,.07);color:#0D1B2A}.hcc-cn .hcc-chip-dot{background:#0D1B2A}
+
+    /* Buttons */
+    .hcc-btn { display:inline-flex; align-items:center; gap:5px; padding:7px 14px; border-radius:9px; font-size:.77rem; font-weight:600; cursor:pointer; border:none; transition:all .15s ease; font-family:'Outfit',sans-serif; white-space:nowrap; }
+    .hcc-btn-p { background:#C41230; color:white; }
+    .hcc-btn-p:hover { background:#8B0C21; transform:translateY(-1px); box-shadow:0 6px 20px rgba(196,18,48,.35); }
+    .hcc-btn-s { background:#F6F7F9; color:#344054; border:1px solid #D0D5DD; }
+    .hcc-btn-s:hover { background:#EAECF0; }
+    .hcc-btn-or { background:transparent; color:#C41230; border:1.5px solid #C41230; }
+    .hcc-btn-or:hover { background:#FFF0F2; }
+    .hcc-btn-sm { padding:4px 9px; font-size:.71rem; }
+    .hcc-btn-xs { padding:2px 7px; font-size:.63rem; border-radius:5px; }
+    .hcc-btn-danger { background:linear-gradient(135deg,#FF2D55,#C41230); color:white; padding:9px 18px; font-size:.82rem; animation:hcc-em-pulse 2.5s infinite; }
+    .hcc-btn-danger:hover { transform:translateY(-2px); box-shadow:0 12px 36px rgba(196,18,48,.45); animation:none; }
+    @keyframes hcc-em-pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,18,48,.5)}50%{box-shadow:0 0 0 10px rgba(196,18,48,0)}}
+
+    /* Alert banners */
+    .hcc-alert { border-radius:9px; padding:10px 14px; display:flex; align-items:flex-start; gap:9px; font-size:.77rem; margin-bottom:.6rem; }
+    .hcc-alert.crit{background:#FEF3F2;border:1px solid #FCA5A0;color:#B42318}
+    .hcc-alert.warn{background:#FFFAEB;border:1px solid #FEC84B;color:#92400E}
+    .hcc-alert.info{background:#F0F9FF;border:1px solid #BAE6FD;color:#0369A1}
+    .hcc-alert.ok{background:#ECFDF3;border:1px solid #A6F4C5;color:#037A48}
+    .hcc-alert-ttl{font-weight:700;margin-bottom:1px}
+    .hcc-alert-x{background:none;border:none;cursor:pointer;color:inherit;opacity:.6;font-size:.75rem;padding:1px;transition:opacity .15s;flex-shrink:0;margin-left:auto}
+    .hcc-alert-x:hover{opacity:1}
+
+    /* Tables */
+    .hcc-table-wrap { overflow-x:auto; }
+    .hcc-table-wrap table { width:100%; border-collapse:collapse; }
+    .hcc-table-wrap th { text-align:left; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#667085; padding:.65rem 1.1rem; background:#F6F7F9; border-bottom:1px solid #EAECF0; white-space:nowrap; }
+    .hcc-table-wrap td { padding:.82rem 1.1rem; font-size:.78rem; color:#475467; border-bottom:1px solid #EAECF0; vertical-align:middle; }
+    .hcc-table-wrap tr:last-child td { border-bottom:none; }
+    .hcc-table-wrap tr:hover td { background:#F6F7F9; }
+    .hcc-td-mono { font-family:'Courier New',monospace; font-size:.72rem; }
+
+    /* Emergency hero */
+    .hcc-em-hero {
+      background:linear-gradient(135deg,#0D1B2A 0%,#5C0716 50%,#8B0C21 100%);
+      border-radius:18px; padding:2rem; display:flex; align-items:center;
+      justify-content:space-between; gap:1.75rem; position:relative; overflow:hidden; margin-bottom:1.75rem;
+    }
+    .hcc-em-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ffffff' fill-opacity='0.04'/%3E%3C/svg%3E")}
+    .hcc-em-content{color:white;position:relative}
+    .hcc-em-eyebrow{font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.4rem}
+    .hcc-em-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:white;margin-bottom:.6rem;line-height:1.1}
+    .hcc-em-desc{font-size:.8rem;color:rgba(255,255,255,.6);max-width:380px;line-height:1.6}
+    .hcc-em-stats{display:flex;gap:1.25rem;margin-top:1rem;flex-wrap:wrap}
+    .hcc-em-stat-n{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:white}
+    .hcc-em-stat-l{font-size:.6rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em}
+    .hcc-em-actions{position:relative;display:flex;flex-direction:column;align-items:center;gap:.85rem}
+    .hcc-big-em-btn{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#FF2D55,#C41230);border:3px solid rgba(255,255,255,.2);color:white;font-size:.78rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:all .25s;animation:hcc-bep 2.5s infinite;font-family:'Outfit',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+    .hcc-big-em-btn:hover{transform:scale(1.06);box-shadow:0 16px 48px rgba(255,45,85,.5);animation:none}
+    .hcc-bem-icon{font-size:1.9rem}
+    @keyframes hcc-bep{0%,100%{box-shadow:0 0 0 0 rgba(255,45,85,.6)}50%{box-shadow:0 0 0 18px rgba(255,45,85,0)}}
+    .hcc-live-counter{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:7px 14px;text-align:center;color:white;font-size:.7rem;min-width:110px}
+    .hcc-live-n{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#FF6B85}
+    .hcc-live-dot{width:7px;height:7px;background:#34D399;border-radius:50%;display:inline-block;animation:hcc-ldot 1s infinite;margin-right:3px}
+
+    /* Response cards */
+    .hcc-resp-card{background:white;border-radius:12px;border:1px solid #EAECF0;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.9rem;transition:all .15s ease;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    .hcc-resp-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.09);border-color:#FFDADE}
+    .hcc-resp-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#8B0C21,#C41230);color:white;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .hcc-resp-blood{width:32px;height:32px;border-radius:50%;background:#FFF0F2;border:2px solid #FFDADE;color:#C41230;font-family:'Cormorant Garamond',serif;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .hcc-resp-info{flex:1;min-width:0}
+    .hcc-resp-name{font-weight:600;font-size:.83rem;color:#1D2939}
+    .hcc-resp-meta{font-size:.7rem;color:#98A2B3;margin-top:1px}
+    .hcc-resp-dist{font-size:.7rem;color:#667085;font-family:'Courier New',monospace;flex-shrink:0}
+    .hcc-resp-acts{display:flex;gap:4px;flex-shrink:0}
+
+    /* Camp cards */
+    .hcc-camp-card{background:white;border-radius:14px;border:1px solid #EAECF0;padding:1.35rem;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:all .25s}
+    .hcc-camp-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.09)}
+    .hcc-camp-prog-bar{height:7px;background:#EAECF0;border-radius:100px;overflow:hidden;margin:.5rem 0}
+    .hcc-camp-prog-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#8B0C21,#C41230,#FF6B85);transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+    /* Monitor cards */
+    .hcc-monitor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.5rem}
+    .hcc-mon-card{background:white;border-radius:14px;border:1px solid #EAECF0;padding:1.1rem;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    .hcc-temp-ok{color:#12B76A;font-family:'Courier New',monospace;font-size:1.7rem;font-weight:700}
+    .hcc-temp-warn{color:#F79009;font-family:'Courier New',monospace;font-size:1.7rem;font-weight:700}
+    .hcc-temp-crit{color:#F04438;font-family:'Courier New',monospace;font-size:1.7rem;font-weight:700}
+    .hcc-therm{width:100%;height:5px;background:#EAECF0;border-radius:100px;margin:.4rem 0;overflow:hidden}
+    .hcc-therm-fill{height:100%;border-radius:100px;transition:width 1s}
+
+    /* Bar chart */
+    .hcc-bar-item{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+    .hcc-bar-lbl{font-size:.72rem;font-weight:800;width:30px;color:#C41230;font-family:'Cormorant Garamond',serif}
+    .hcc-bar-bg{flex:1;background:#F6F7F9;border-radius:100px;height:20px;overflow:hidden}
+    .hcc-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#C41230,#FF2D55);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;transition:width 1s}
+    .hcc-bar-n{font-size:.65rem;color:white;font-weight:700}
+
+    /* Grids */
+    .hcc-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+    .hcc-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+    .hcc-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+
+    /* Report options */
+    .hcc-report-opt{background:white;border-radius:14px;border:1.5px solid #EAECF0;padding:1.35rem;display:flex;align-items:center;gap:1.1rem;cursor:pointer;transition:all .25s;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    .hcc-report-opt:hover{border-color:#C41230;box-shadow:0 8px 24px rgba(0,0,0,.09);transform:translateY(-2px)}
+    .hcc-report-icon{width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+    .hcc-report-name{font-weight:700;font-size:.85rem;color:#1D2939}
+    .hcc-report-desc{font-size:.72rem;color:#98A2B3;margin-top:2px}
+
+    /* Settings */
+    .hcc-settings-grp{background:white;border-radius:14px;border:1px solid #EAECF0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:1.25rem}
+    .hcc-settings-grp-hdr{padding:.85rem 1.4rem;background:#F6F7F9;border-bottom:1px solid #EAECF0;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#667085}
+    .hcc-setting-item{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.4rem;border-bottom:1px solid #EAECF0;gap:.85rem}
+    .hcc-setting-item:last-child{border-bottom:none}
+    .hcc-setting-lbl{font-size:.82rem;font-weight:600;color:#344054}
+    .hcc-setting-sub{font-size:.7rem;color:#98A2B3;margin-top:1px}
+    .hcc-toggle{width:40px;height:22px;background:#D0D5DD;border-radius:100px;position:relative;cursor:pointer;transition:background .15s ease;border:none;flex-shrink:0}
+    .hcc-toggle::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:3px;left:3px;transition:transform .15s ease;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+    .hcc-toggle.on{background:#C41230}
+    .hcc-toggle.on::after{transform:translateX(18px)}
+    .hcc-form-input{width:100%;padding:8px 12px;border:1.5px solid #D0D5DD;border-radius:9px;font-size:.82rem;font-family:'Outfit',sans-serif;color:#1D2939;background:#F6F7F9;transition:all .15s;outline:none}
+    .hcc-form-input:focus{border-color:#C41230;background:white;box-shadow:0 0 0 3px rgba(196,18,48,.1)}
+
+    /* Filters */
+    .hcc-filters{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem;align-items:center}
+    .hcc-filter-sel{padding:6px 11px;border:1.5px solid #D0D5DD;border-radius:9px;font-size:.75rem;font-family:'Outfit',sans-serif;color:#344054;background:white;cursor:pointer;outline:none;transition:border-color .15s}
+    .hcc-filter-sel:focus{border-color:#C41230}
+    .hcc-search-wrap{position:relative}
+    .hcc-search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:.75rem;color:#98A2B3;pointer-events:none}
+    .hcc-search-inp{padding:6px 11px 6px 28px;border:1.5px solid #D0D5DD;border-radius:9px;font-size:.75rem;font-family:'Outfit',sans-serif;color:#344054;background:white;outline:none;transition:border-color .15s}
+    .hcc-search-inp:focus{border-color:#C41230}
+
+    /* Mobile overlay */
+    #hcc-mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:490}
+    #hcc-mob-overlay.open{display:block}
+
+    /* HCC Modals */
+    .hcc-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:800;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .25s}
+    .hcc-modal-overlay.open{opacity:1;pointer-events:all}
+    .hcc-modal-box{background:white;border-radius:20px;padding:1.85rem;width:100%;max-width:480px;position:relative;transform:scale(.92) translateY(20px);transition:transform .4s cubic-bezier(.34,1.56,.64,1);max-height:90vh;overflow-y:auto}
+    .hcc-modal-overlay.open .hcc-modal-box{transform:scale(1) translateY(0)}
+    .hcc-modal-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.35rem}
+    .hcc-modal-title{font-family:'Cormorant Garamond',serif;font-size:1.45rem;color:#101828}
+    .hcc-modal-x{width:28px;height:28px;border-radius:7px;background:#F6F7F9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#667085;transition:all .15s;flex-shrink:0}
+    .hcc-modal-x:hover{background:#EAECF0;color:#344054}
+    .hcc-form-group{margin-bottom:.9rem}
+    .hcc-form-label{display:block;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#475467;margin-bottom:5px}
+    .hcc-form-row{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+    .hcc-form-row .hcc-form-group{margin-bottom:0}
+
+    /* Chart wrapper */
+    .hcc-chart-card{background:white;border-radius:14px;border:1px solid #EAECF0;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+    .hcc-chart-hdr{padding:1.1rem 1.4rem;border-bottom:1px solid #EAECF0;display:flex;align-items:center;justify-content:space-between}
+    .hcc-chart-title{font-weight:700;font-size:.82rem;color:#1D2939}
+    .hcc-chart-sub{font-size:.68rem;color:#98A2B3;margin-top:1px}
+    .hcc-chart-body{padding:1.4rem;position:relative}
+    .hcc-chart-body canvas{max-height:230px}
+
+    /* State map */
+    .hcc-state-map{background:linear-gradient(135deg,#0D1B2A,#132233);border-radius:14px;height:250px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .hcc-state-map-dots{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E")}
+    .hcc-map-ph{color:rgba(255,255,255,.45);font-size:.8rem;text-align:center;position:relative;z-index:1}
+
+    /* Responsive */
+    @media(max-width:1200px){.hcc-blood-grid,.hcc-kpi-row{grid-template-columns:repeat(2,1fr)}.hcc-monitor-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:1024px){#hcc-sidebar{width:200px}#hcc-main{margin-left:200px}.hcc-grid-3{grid-template-columns:1fr 1fr}}
+    @media(max-width:900px){.hcc-em-hero{flex-direction:column;text-align:center}.hcc-em-stats{justify-content:center}.hcc-em-actions{flex-direction:row}.hcc-grid-2,.hcc-grid-3{grid-template-columns:1fr}}
+    @media(max-width:768px){
+      #hcc-sidebar{transform:translateX(-100%);width:260px}
+      #hcc-sidebar.open{transform:translateX(0)}
+      #hcc-main{margin-left:0}
+      .hcc-ham{display:flex}
+      .hcc-content{padding:1.1rem}
+      .hcc-blood-grid{grid-template-columns:repeat(2,1fr)}
+      .hcc-kpi-row{grid-template-columns:1fr 1fr}
+      .hcc-monitor-grid{grid-template-columns:1fr 1fr}
+      #hcc-topbar{padding:0 1.1rem}
+      .hcc-lic-badge,.hcc-profile-name{display:none}
+      .hcc-form-row{grid-template-columns:1fr}
+      .hcc-grid-4{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:480px){.hcc-blood-grid,.hcc-kpi-row,.hcc-monitor-grid,.hcc-grid-4{grid-template-columns:1fr}.hcc-big-em-btn{width:110px;height:110px}}
+    </style>
+
+    <!-- HCC Modals -->
+    <div class="hcc-modal-overlay" id="hcc-modal-addstock">
+      <div class="hcc-modal-box">
+        <div class="hcc-modal-hdr"><div class="hcc-modal-title">Add Blood Stock</div><button class="hcc-modal-x" onclick="hccCloseModal('hcc-modal-addstock')">✕</button></div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Blood Group</label><select class="hcc-form-input" id="hcc-add-bg"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        <div class="hcc-form-row">
+          <div class="hcc-form-group"><label class="hcc-form-label">Units to Add</label><input class="hcc-form-input" type="number" id="hcc-add-units" placeholder="Units" min="1"></div>
+          <div class="hcc-form-group"><label class="hcc-form-label">Collection Date</label><input class="hcc-form-input" type="date" id="hcc-add-date"></div>
+        </div>
+        <div class="hcc-form-row">
+          <div class="hcc-form-group"><label class="hcc-form-label">Expiry Date</label><input class="hcc-form-input" type="date" id="hcc-add-exp"></div>
+          <div class="hcc-form-group"><label class="hcc-form-label">Storage Temp (°C)</label><input class="hcc-form-input" type="number" id="hcc-add-temp" placeholder="2–6°C" value="4"></div>
+        </div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Source</label><input class="hcc-form-input" type="text" id="hcc-add-src" placeholder="Walk-in / Transfer / Camp"></div>
+        <div style="display:flex;gap:.6rem;margin-top:.9rem">
+          <button class="hcc-btn hcc-btn-s" style="flex:1" onclick="hccCloseModal('hcc-modal-addstock')">Cancel</button>
+          <button class="hcc-btn hcc-btn-p" style="flex:1" onclick="hccAddStock()">✓ Add to Inventory</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hcc-modal-overlay" id="hcc-modal-transfer">
+      <div class="hcc-modal-box">
+        <div class="hcc-modal-hdr"><div class="hcc-modal-title">Transfer Blood Stock</div><button class="hcc-modal-x" onclick="hccCloseModal('hcc-modal-transfer')">✕</button></div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Blood Group</label><select class="hcc-form-input" id="hcc-tr-bg"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Transfer To Hospital</label><select class="hcc-form-input" id="hcc-tr-hosp"><option>AIIMS Delhi</option><option>Apollo Mumbai</option><option>Fortis Bengaluru</option><option>Tata Memorial Chennai</option><option>MAX Noida</option></select></div>
+        <div class="hcc-form-row">
+          <div class="hcc-form-group"><label class="hcc-form-label">Units</label><input class="hcc-form-input" type="number" id="hcc-tr-units" placeholder="Units" min="1"></div>
+          <div class="hcc-form-group"><label class="hcc-form-label">Priority</label><select class="hcc-form-input" id="hcc-tr-pri"><option>Normal</option><option>Urgent</option><option>Emergency</option></select></div>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-top:.9rem">
+          <button class="hcc-btn hcc-btn-s" style="flex:1" onclick="hccCloseModal('hcc-modal-transfer')">Cancel</button>
+          <button class="hcc-btn hcc-btn-p" style="flex:1" onclick="hccTransferStock()">🚐 Initiate Transfer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hcc-modal-overlay" id="hcc-modal-emergency">
+      <div class="hcc-modal-box">
+        <div style="text-align:center;margin-bottom:1.25rem"><div style="font-size:2.8rem;margin-bottom:.4rem">🚨</div><div class="hcc-modal-title" style="font-size:1.6rem">Activate Emergency Alert</div><p style="font-size:.8rem;color:#98A2B3;margin-top:.35rem">Instantly notify all eligible donors in your city.</p></div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Blood Group Required</label><select class="hcc-form-input" id="hcc-em-bg"><option value="">All Blood Groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        <div class="hcc-form-row">
+          <div class="hcc-form-group"><label class="hcc-form-label">Units Needed</label><input class="hcc-form-input" type="number" id="hcc-em-units" placeholder="Units" min="1"></div>
+          <div class="hcc-form-group"><label class="hcc-form-label">Patient Name</label><input class="hcc-form-input" type="text" id="hcc-em-patient" placeholder="Optional"></div>
+        </div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Additional Message</label><input class="hcc-form-input" type="text" id="hcc-em-msg" placeholder="Critical surgery / ICU / Accident..."></div>
+        <div class="hcc-alert warn" style="margin-bottom:.9rem"><span>⚠️</span><div>Use only for genuine emergencies. SMS/Email sent to all matching donors.</div></div>
+        <div style="display:flex;gap:.6rem">
+          <button class="hcc-btn hcc-btn-s" style="flex:1" onclick="hccCloseModal('hcc-modal-emergency')">Cancel</button>
+          <button class="hcc-btn hcc-btn-danger" style="flex:1" onclick="hccActivateEmergency()">🚨 Activate Alert</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hcc-modal-overlay" id="hcc-modal-camp">
+      <div class="hcc-modal-box">
+        <div class="hcc-modal-hdr"><div class="hcc-modal-title">Create Donation Camp</div><button class="hcc-modal-x" onclick="hccCloseModal('hcc-modal-camp')">✕</button></div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Camp Name</label><input class="hcc-form-input" type="text" id="hcc-camp-name" placeholder="e.g. Winter Blood Drive 2025"></div>
+        <div class="hcc-form-group"><label class="hcc-form-label">Location</label><input class="hcc-form-input" type="text" id="hcc-camp-loc" placeholder="Full address"></div>
+        <div class="hcc-form-row">
+          <div class="hcc-form-group"><label class="hcc-form-label">Date</label><input class="hcc-form-input" type="date" id="hcc-camp-date"></div>
+          <div class="hcc-form-group"><label class="hcc-form-label">Target Units</label><input class="hcc-form-input" type="number" id="hcc-camp-target" placeholder="100" min="10"></div>
+        </div>
+        <div style="display:flex;gap:.6rem;margin-top:.9rem">
+          <button class="hcc-btn hcc-btn-s" style="flex:1" onclick="hccCloseModal('hcc-modal-camp')">Cancel</button>
+          <button class="hcc-btn hcc-btn-p" style="flex:1" onclick="hccCreateCamp()">📍 Create Camp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile overlay -->
+    <div id="hcc-mob-overlay" onclick="hccCloseSidebar()"></div>
+
+    <div id="hcc-shell">
+      <!-- SIDEBAR -->
+      <aside id="hcc-sidebar">
+        <div class="hcc-sb-hdr">
+          <div class="hcc-sb-logo">
+            <div class="hcc-sb-lmark">🩸</div>
+            <div><div class="hcc-sb-lname">BloodBridge</div><div class="hcc-sb-lsub">Command Center</div></div>
+          </div>
+          <div class="hcc-hosp-pill">
+            <div class="hcc-hosp-av" id="hcc-hosp-av-sb">H</div>
+            <div><div class="hcc-hosp-nm" id="hcc-hosp-name-sb">Hospital</div><div class="hcc-hosp-rl">Blood Bank Administrator</div></div>
+          </div>
+        </div>
+        <nav class="hcc-sb-nav">
+          <div class="hcc-sec-lbl">Main</div>
+          <button class="hcc-nl on" onclick="hccNav('dash',this)"><span class="hcc-ni">📊</span>Dashboard</button>
+          <button class="hcc-nl" onclick="hccNav('inventory',this)"><span class="hcc-ni">🩸</span>Blood Inventory<span class="hcc-nbadge" id="hcc-sb-low">3</span></button>
+          <div class="hcc-sec-lbl">Operations</div>
+          <button class="hcc-nl" onclick="hccNav('emergency',this)"><span class="hcc-ni">🚨</span>Emergency Alerts<span class="hcc-nbadge" id="hcc-sb-em">1</span></button>
+          <button class="hcc-nl" onclick="hccNav('responses',this)"><span class="hcc-ni">👥</span>Donor Responses<span class="hcc-nbadge" id="hcc-sb-resp">5</span></button>
+          <button class="hcc-nl" onclick="hccNav('camps',this)"><span class="hcc-ni">🏕️</span>Donation Camps</button>
+          <button class="hcc-nl" onclick="hccNav('monitoring',this)"><span class="hcc-ni">🌡️</span>Storage Monitor</button>
+          <div class="hcc-sec-lbl">Intelligence</div>
+          <button class="hcc-nl" onclick="hccNav('analytics',this)"><span class="hcc-ni">📈</span>Analytics</button>
+          <button class="hcc-nl" onclick="hccNav('reports',this)"><span class="hcc-ni">📄</span>Reports</button>
+          <div class="hcc-sec-lbl">System</div>
+          <button class="hcc-nl" onclick="hccNav('settings',this)"><span class="hcc-ni">⚙️</span>Settings</button>
+        </nav>
+        <div class="hcc-sb-ftr">
+          <button class="hcc-logout" onclick="doSignOut()"><span class="hcc-ni">🚪</span>Logout</button>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div id="hcc-main">
+        <!-- TOPBAR -->
+        <header id="hcc-topbar">
+          <div class="hcc-tl">
+            <button class="hcc-ham" onclick="hccToggleSidebar()"><span></span><span></span><span></span></button>
+            <div>
+              <div id="hcc-topbar-title">Dashboard</div>
+              <div id="hcc-topbar-bc" style="font-size:.68rem;color:#98A2B3">BloodBridge / Hospital Command Center</div>
+            </div>
+          </div>
+          <div class="hcc-tr">
+            <div class="hcc-lic-badge"><div class="hcc-lic-dot"></div><span id="hcc-lic-txt">License Verified</span></div>
+            <div class="hcc-notif-btn" onclick="hccToast('🔔 3 alerts — O- critical, temperature warning, camp spike','info')" title="Notifications">🔔<div class="hcc-notif-dot"></div></div>
+            <div class="hcc-profile-chip"><div class="hcc-profile-av" id="hcc-topbar-av">H</div><span class="hcc-profile-name" id="hcc-topbar-name">Hospital</span></div>
+          </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="hcc-content">
+
+          <!-- ── DASHBOARD ── -->
+          <div class="hcc-section on" id="hcc-sec-dash">
+            <div id="hcc-dash-alerts" style="margin-bottom:1.1rem"></div>
+            <div class="hcc-kpi-row">
+              <div class="hcc-kpi r"><div class="hcc-kpi-r"><div><div class="hcc-kpi-lbl">Total Blood Units</div><div class="hcc-kpi-val" id="hcc-kpi-total">0</div></div><div class="hcc-kpi-icon r">🩸</div></div><div class="hcc-kpi-chg up" style="margin-top:.4rem;font-size:.65rem">↑ Updated live</div></div>
+              <div class="hcc-kpi g"><div class="hcc-kpi-r"><div><div class="hcc-kpi-lbl">Registered Donors</div><div class="hcc-kpi-val" id="hcc-kpi-donors">0</div></div><div class="hcc-kpi-icon g">👥</div></div><div class="hcc-kpi-chg up" style="margin-top:.4rem;font-size:.65rem">↑ City network</div></div>
+              <div class="hcc-kpi o"><div class="hcc-kpi-r"><div><div class="hcc-kpi-lbl">Expiring in 7 Days</div><div class="hcc-kpi-val" id="hcc-kpi-exp">0</div></div><div class="hcc-kpi-icon o">⏳</div></div><div class="hcc-kpi-chg dn" style="margin-top:.4rem;font-size:.65rem">⚠ Needs action</div></div>
+              <div class="hcc-kpi b"><div class="hcc-kpi-r"><div><div class="hcc-kpi-lbl">Emergency Responses</div><div class="hcc-kpi-val">94%</div></div><div class="hcc-kpi-icon b">🚑</div></div><div class="hcc-kpi-chg up" style="margin-top:.4rem;font-size:.65rem">↑ Acceptance rate</div></div>
+            </div>
+            <div class="hcc-card" style="margin-bottom:1.4rem">
+              <div class="hcc-card-hdr"><div class="hcc-card-title"><div class="hcc-ctitle-icon hcc-icon-r">🩸</div>Blood Inventory Overview</div><div style="display:flex;gap:.5rem"><button class="hcc-btn hcc-btn-s hcc-btn-sm" onclick="hccNav('inventory',document.querySelectorAll('.hcc-nl')[1])">Full Inventory</button><button class="hcc-btn hcc-btn-p hcc-btn-sm" onclick="hccOpenModal('hcc-modal-addstock')">+ Add Stock</button></div></div>
+              <div class="hcc-card-body"><div class="hcc-blood-grid" id="hcc-dash-blood-grid"></div></div>
+            </div>
+            <div class="hcc-grid-2">
+              <div class="hcc-card">
+                <div class="hcc-card-hdr"><div class="hcc-card-title"><div class="hcc-ctitle-icon hcc-icon-n">📊</div>Stock Chart</div></div>
+                <div class="hcc-card-body"><div id="hcc-dash-barchart"></div></div>
+              </div>
+              <div class="hcc-card">
+                <div class="hcc-card-hdr"><div class="hcc-card-title"><div class="hcc-ctitle-icon hcc-icon-r">⚡</div>Quick Actions</div></div>
+                <div class="hcc-card-body">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+                    <button class="hcc-btn hcc-btn-p" style="padding:.85rem;flex-direction:column;height:auto;gap:5px;font-size:.75rem;border-radius:11px;justify-content:center" onclick="hccOpenModal('hcc-modal-emergency')"><span style="font-size:1.4rem">🚨</span>Emergency Alert</button>
+                    <button class="hcc-btn hcc-btn-s" style="padding:.85rem;flex-direction:column;height:auto;gap:5px;font-size:.75rem;border-radius:11px;justify-content:center" onclick="hccOpenModal('hcc-modal-addstock')"><span style="font-size:1.4rem">➕</span>Add Stock</button>
+                    <button class="hcc-btn hcc-btn-s" style="padding:.85rem;flex-direction:column;height:auto;gap:5px;font-size:.75rem;border-radius:11px;justify-content:center" onclick="hccOpenModal('hcc-modal-transfer')"><span style="font-size:1.4rem">🚐</span>Transfer Stock</button>
+                    <button class="hcc-btn hcc-btn-s" style="padding:.85rem;flex-direction:column;height:auto;gap:5px;font-size:.75rem;border-radius:11px;justify-content:center" onclick="hccOpenModal('hcc-modal-camp')"><span style="font-size:1.4rem">🏕️</span>New Camp</button>
+                    <button class="hcc-btn hcc-btn-s" style="padding:.85rem;flex-direction:column;height:auto;gap:5px;font-size:.75rem;border-radius:11px;justify-content:center" onclick="hccNav('analytics',document.querySelectorAll('.hcc-nl')[8])"><span style="font-size:1.4rem">📈</span>Analytics</button>
+                    <button class="hcc-btn hcc-btn-s" style="padding:.85rem;flex-direction:column;height:auto;gap:5px;font-size:.75rem;border-radius:11px;justify-content:center" onclick="hccNav('reports',document.querySelectorAll('.hcc-nl')[9])"><span style="font-size:1.4rem">📄</span>Reports</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── INVENTORY ── -->
+          <div class="hcc-section" id="hcc-sec-inventory">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Blood Inventory</div><div class="hcc-sec-sub">Manage blood groups, expiry status and storage data</div></div><div class="hcc-sec-acts"><button class="hcc-btn hcc-btn-s hcc-btn-sm" onclick="hccOpenModal('hcc-modal-transfer')">🚐 Transfer</button><button class="hcc-btn hcc-btn-or hcc-btn-sm" onclick="hccToast('🗑 Expired units marked and removed. Audit log updated.','info')">🗑 Mark Expired</button><button class="hcc-btn hcc-btn-p hcc-btn-sm" onclick="hccOpenModal('hcc-modal-addstock')">+ Add Stock</button></div></div>
+            <div id="hcc-inv-alerts" style="margin-bottom:1.1rem"></div>
+            <div class="hcc-blood-grid" id="hcc-inv-blood-grid" style="margin-bottom:1.4rem"></div>
+            <div class="hcc-card">
+              <div class="hcc-card-hdr"><div class="hcc-card-title"><div class="hcc-ctitle-icon hcc-icon-o">⏳</div>Blood Unit Expiry Tracker</div><select class="hcc-filter-sel" id="hcc-exp-filter" onchange="hccFilterExpiry()"><option value="all">All Units</option><option value="7">Expiring in 7 days</option><option value="14">Expiring in 14 days</option><option value="expired">Expired</option></select></div>
+              <div class="hcc-table-wrap"><table><thead><tr><th>Unit ID</th><th>Blood Group</th><th>Collection Date</th><th>Expiry Date</th><th>Days Left</th><th>Temp (°C)</th><th>Status</th><th>Action</th></tr></thead><tbody id="hcc-expiry-tb"></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- ── EMERGENCY ── -->
+          <div class="hcc-section" id="hcc-sec-emergency">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Emergency Alert System</div><div class="hcc-sec-sub">Broadcast alerts to donors and track real-time responses</div></div></div>
+            <div class="hcc-em-hero">
+              <div class="hcc-em-content">
+                <div class="hcc-em-eyebrow">Emergency Command Center</div>
+                <div class="hcc-em-title">Broadcast Emergency<br>Blood Alerts</div>
+                <div class="hcc-em-desc">Instantly notify all eligible donors in your city. SMS and email alerts sent automatically within seconds of activation.</div>
+                <div class="hcc-em-stats">
+                  <div><div class="hcc-em-stat-n" id="hcc-em-notified">0</div><div class="hcc-em-stat-l">Donors Notified</div></div>
+                  <div><div class="hcc-em-stat-n" id="hcc-em-responded">0</div><div class="hcc-em-stat-l">Responded</div></div>
+                  <div><div class="hcc-em-stat-n" id="hcc-em-accepted">0</div><div class="hcc-em-stat-l">Accepted</div></div>
+                  <div><div class="hcc-em-stat-n" id="hcc-em-declined">0</div><div class="hcc-em-stat-l">Declined</div></div>
+                </div>
+              </div>
+              <div class="hcc-em-actions">
+                <button class="hcc-big-em-btn" onclick="hccOpenModal('hcc-modal-emergency')"><span class="hcc-bem-icon">🚨</span>Activate Emergency</button>
+                <div class="hcc-live-counter"><div><span class="hcc-live-dot"></span>Live</div><div class="hcc-live-n" id="hcc-live-count">0</div><div style="font-size:.62rem;color:rgba(255,255,255,.45)">Active Responses</div></div>
+              </div>
+            </div>
+            <div class="hcc-card">
+              <div class="hcc-card-hdr"><div class="hcc-card-title"><div class="hcc-ctitle-icon hcc-icon-r">📋</div>Emergency Request History</div><button class="hcc-btn hcc-btn-s hcc-btn-sm" onclick="hccToast('📥 CSV export prepared','ok')">📥 Export CSV</button></div>
+              <div class="hcc-table-wrap"><table><thead><tr><th>Alert ID</th><th>Blood Group</th><th>Units</th><th>Activated</th><th>Notified</th><th>Responded</th><th>Fulfilled</th><th>Status</th></tr></thead><tbody id="hcc-em-hist-tb"></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- ── RESPONSES ── -->
+          <div class="hcc-section" id="hcc-sec-responses">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Donor Response Management</div><div class="hcc-sec-sub">Review, approve and schedule donor appointments</div></div><button class="hcc-btn hcc-btn-s hcc-btn-sm" onclick="hccToast('📥 Exporting donor responses...','info')">📥 Export</button></div>
+            <div class="hcc-filters">
+              <div class="hcc-search-wrap"><span class="hcc-search-icon">🔍</span><input type="text" class="hcc-search-inp" placeholder="Search donors..." oninput="hccFilterResp(this.value)"></div>
+              <select class="hcc-filter-sel"><option value="">All Blood Groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+              <select class="hcc-filter-sel"><option value="">All Cities</option><option>New Delhi</option><option>Mumbai</option><option>Bengaluru</option><option>Chennai</option></select>
+              <select class="hcc-filter-sel"><option value="">All Status</option><option>Accepted</option><option>Pending</option><option>Declined</option></select>
+            </div>
+            <div style="display:grid;gap:.65rem" id="hcc-resp-list"></div>
+          </div>
+
+          <!-- ── CAMPS ── -->
+          <div class="hcc-section" id="hcc-sec-camps">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Donation Camp Management</div><div class="hcc-sec-sub">Organize and track blood donation camps</div></div><button class="hcc-btn hcc-btn-p hcc-btn-sm" onclick="hccOpenModal('hcc-modal-camp')">+ Create Camp</button></div>
+            <div class="hcc-grid-3" id="hcc-camps-grid"></div>
+          </div>
+
+          <!-- ── MONITORING ── -->
+          <div class="hcc-section" id="hcc-sec-monitoring">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Storage & Temperature Monitor</div><div class="hcc-sec-sub">Real-time monitoring of blood storage conditions</div></div><span class="hcc-chip hcc-cs"><span class="hcc-chip-dot"></span>Live Monitoring Active</span></div>
+            <div class="hcc-alert warn" style="margin-bottom:1.1rem"><span>🌡️</span><div><div class="hcc-alert-ttl">Temperature Anomaly: Refrigeration Unit B</div><div>Current: 8.2°C — above safe threshold (2–6°C). Technician notified.</div></div><button class="hcc-alert-x" onclick="this.parentElement.style.display='none'">✕</button></div>
+            <div class="hcc-monitor-grid" id="hcc-monitor-grid"></div>
+            <div class="hcc-card">
+              <div class="hcc-card-hdr"><div class="hcc-card-title"><div class="hcc-ctitle-icon hcc-icon-n">📊</div>Blood Unit Storage Log</div></div>
+              <div class="hcc-table-wrap"><table><thead><tr><th>Unit ID</th><th>Blood Group</th><th>Storage Unit</th><th>Temp (°C)</th><th>Humidity</th><th>Days in Storage</th><th>Condition</th></tr></thead><tbody id="hcc-storage-tb"></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- ── ANALYTICS ── -->
+          <div class="hcc-section" id="hcc-sec-analytics">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Analytics & Intelligence</div><div class="hcc-sec-sub">Data-driven insights for smarter blood bank management</div></div><button class="hcc-btn hcc-btn-s hcc-btn-sm" onclick="hccToast('📥 Exporting analytics data...','info')">📥 Export</button></div>
+            <div class="hcc-grid-2" style="margin-bottom:1.4rem">
+              <div class="hcc-chart-card"><div class="hcc-chart-hdr"><div><div class="hcc-chart-title">Monthly Blood Usage</div><div class="hcc-chart-sub">Units consumed per blood group, last 6 months</div></div></div><div class="hcc-chart-body"><canvas id="hcc-chart-usage"></canvas></div></div>
+              <div class="hcc-chart-card"><div class="hcc-chart-hdr"><div><div class="hcc-chart-title">Blood Group Demand</div><div class="hcc-chart-sub">Most requested types this month</div></div></div><div class="hcc-chart-body"><canvas id="hcc-chart-demand"></canvas></div></div>
+            </div>
+            <div class="hcc-grid-2" style="margin-bottom:1.4rem">
+              <div class="hcc-chart-card"><div class="hcc-chart-hdr"><div><div class="hcc-chart-title">Emergency Frequency</div><div class="hcc-chart-sub">Emergency alerts per month</div></div></div><div class="hcc-chart-body"><canvas id="hcc-chart-em"></canvas></div></div>
+              <div class="hcc-chart-card"><div class="hcc-chart-hdr"><div><div class="hcc-chart-title">Top Donating Cities</div><div class="hcc-chart-sub">Donor concentration by region</div></div></div><div class="hcc-chart-body"><canvas id="hcc-chart-cities"></canvas></div></div>
+            </div>
+            <div class="hcc-chart-card"><div class="hcc-chart-hdr"><div><div class="hcc-chart-title">State-wise Blood Availability</div><div class="hcc-chart-sub">National overview of blood stock distribution</div></div></div><div class="hcc-chart-body"><div class="hcc-state-map"><div class="hcc-state-map-dots"></div><div class="hcc-map-ph"><div style="font-size:2rem;margin-bottom:.4rem">🗺️</div><div>Interactive Map View</div><div style="font-size:.68rem;margin-top:.2rem;opacity:.5">Google Maps / Mapbox integration for production</div></div></div></div></div>
+          </div>
+
+          <!-- ── REPORTS ── -->
+          <div class="hcc-section" id="hcc-sec-reports">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Report Generation</div><div class="hcc-sec-sub">Generate and download comprehensive blood bank reports</div></div></div>
+            <div class="hcc-grid-2" style="margin-bottom:1.4rem" id="hcc-report-grid"></div>
+            <div class="hcc-card">
+              <div class="hcc-card-hdr"><div class="hcc-card-title"><div class="hcc-ctitle-icon hcc-icon-n">👁️</div>Report Preview</div><div style="display:flex;gap:.5rem"><button class="hcc-btn hcc-btn-s hcc-btn-sm" onclick="window.print()">🖨 Print</button><button class="hcc-btn hcc-btn-p hcc-btn-sm" onclick="hccToast('📥 PDF generation requires Python reportlab / Java iText backend','info')">📥 Generate PDF</button></div></div>
+              <div class="hcc-card-body" id="hcc-report-preview"><div style="text-align:center;padding:2.5rem;color:#98A2B3"><div style="font-size:2.5rem;margin-bottom:.75rem">📊</div><div style="font-weight:600;font-size:.95rem">Select a report type above to preview</div><div style="font-size:.8rem;margin-top:.4rem">Reports generated with real-time inventory data</div></div></div>
+            </div>
+          </div>
+
+          <!-- ── SETTINGS ── -->
+          <div class="hcc-section" id="hcc-sec-settings">
+            <div class="hcc-sec-hdr"><div><div class="hcc-sec-title">Settings & Configuration</div><div class="hcc-sec-sub">Manage hospital profile, alerts, and system preferences</div></div><button class="hcc-btn hcc-btn-p hcc-btn-sm" onclick="hccToast('💾 Settings saved successfully!','ok')">💾 Save Changes</button></div>
+            <div class="hcc-settings-grp">
+              <div class="hcc-settings-grp-hdr">🏥 Hospital Profile</div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Hospital Name</div><div class="hcc-setting-sub">Full registered name</div></div><input class="hcc-form-input" id="hcc-set-hosp-name" style="max-width:280px" value="Hospital"></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">License Number</div><div class="hcc-setting-sub">Medical license</div></div><input class="hcc-form-input" id="hcc-set-lic" style="max-width:200px" readonly></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Contact Email</div></div><input class="hcc-form-input" id="hcc-set-email" style="max-width:260px"></div>
+            </div>
+            <div class="hcc-settings-grp">
+              <div class="hcc-settings-grp-hdr">⚠️ Alert Thresholds</div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Low Stock Warning</div><div class="hcc-setting-sub">Trigger warning below this number</div></div><input class="hcc-form-input" type="number" value="5" style="max-width:90px"></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Critical Stock Alert</div><div class="hcc-setting-sub">Trigger critical alert below this</div></div><input class="hcc-form-input" type="number" value="2" style="max-width:90px"></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Expiry Warning (Days)</div><div class="hcc-setting-sub">Alert days before expiry</div></div><input class="hcc-form-input" type="number" value="7" style="max-width:90px"></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Temp Threshold (°C)</div><div class="hcc-setting-sub">Alert when storage exceeds this</div></div><input class="hcc-form-input" type="number" value="6" style="max-width:90px"></div>
+            </div>
+            <div class="hcc-settings-grp">
+              <div class="hcc-settings-grp-hdr">🔔 Notifications</div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">SMS Alerts</div><div class="hcc-setting-sub">Send SMS to donors on emergency</div></div><button class="hcc-toggle on" onclick="this.classList.toggle('on')"></button></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Email Notifications</div><div class="hcc-setting-sub">Email digest and alerts</div></div><button class="hcc-toggle on" onclick="this.classList.toggle('on')"></button></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Auto Emergency Broadcast</div><div class="hcc-setting-sub">Auto-alert when stock hits critical</div></div><button class="hcc-toggle on" onclick="this.classList.toggle('on')"></button></div>
+            </div>
+            <div class="hcc-settings-grp">
+              <div class="hcc-settings-grp-hdr">🔐 Security</div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Two-Factor Authentication</div><div class="hcc-setting-sub">Require OTP for all logins</div></div><button class="hcc-toggle on" onclick="this.classList.toggle('on')"></button></div>
+              <div class="hcc-setting-item"><div><div class="hcc-setting-lbl">Session Timeout</div><div class="hcc-setting-sub">Auto-logout after inactivity</div></div><select class="hcc-form-input" style="max-width:160px"><option>30 minutes</option><option>1 hour</option><option>2 hours</option><option>Never</option></select></div>
+            </div>
+          </div>
+
+        </div><!-- /hcc-content -->
+      </div><!-- /hcc-main -->
+    </div><!-- /hcc-shell -->
+
+  </div><!-- /page-hosp-dash -->
+
+  <!-- ── ADMIN DASHBOARD ── -->
+  <div id="page-admin" class="page">
+    <div class="admin-layout">
+      <div class="admin-sb">
+        <div class="admin-sb-title">⚙️ Admin Panel</div>
+        <button class="a-nav on" onclick="showAdminSec('overview',this)">📊 Overview</button>
+        <button class="a-nav" onclick="showAdminSec('donors',this)">👥 All Donors</button>
+        <button class="a-nav" onclick="showAdminSec('hospitals',this)">🏥 All Hospitals</button>
+        <button class="a-nav" onclick="showAdminSec('approvals',this)">✅ Approvals</button>
+        <button class="a-nav" onclick="showAdminSec('stock',this)">🩸 Blood Stock</button>
+        <button class="a-nav" onclick="showAdminSec('analytics',this)">📈 Analytics</button>
+        <button class="a-nav" onclick="showAdminSec('reports',this)">📄 Reports</button>
+        <button class="a-nav" style="color:rgba(255,100,100,0.8);margin-top:0.5rem" onclick="doSignOut()">🚪 Sign Out</button>
+      </div>
+      <div class="admin-main">
+        <div class="a-sec on" id="asec-overview">
+          <h2 style="font-family:var(--fd);font-size:1.8rem;margin-bottom:1.5rem;color:var(--blk);font-weight:700">Dashboard Overview</h2>
+          <div class="a-cards">
+            <div class="a-stat"><div class="a-stat-n" id="a-nd">0</div><div class="a-stat-l">Total Donors</div></div>
+            <div class="a-stat"><div class="a-stat-n" id="a-nh">0</div><div class="a-stat-l">Total Hospitals</div></div>
+            <div class="a-stat"><div class="a-stat-n" id="a-np">0</div><div class="a-stat-l">Pending Approvals</div></div>
+            <div class="a-stat"><div class="a-stat-n" id="a-nu">0</div><div class="a-stat-l">Total Blood Units</div></div>
+          </div>
+          <div class="t-card"><div class="t-hd">Recent Registrations</div><div id="a-recent" style="overflow-x:auto"></div></div>
+        </div>
+        <div class="a-sec" id="asec-donors">
+          <h2 style="font-family:var(--fd);font-size:1.8rem;margin-bottom:1.5rem;color:var(--blk);font-weight:700">All Donors</h2>
+          <div class="t-card">
+            <div class="t-hd"><span>Donor Registry</span><input type="text" placeholder="Search donors…" style="max-width:220px;padding:7px 12px;font-size:0.85rem;border-radius:8px;border:1.5px solid var(--g200);outline:none" oninput="filterDonors(this.value)"></div>
+            <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Name</th><th>Blood</th><th>City</th><th>State</th><th>Status</th><th>Actions</th></tr></thead><tbody id="a-donors-tb"></tbody></table></div>
+          </div>
+        </div>
+        <div class="a-sec" id="asec-hospitals">
+          <h2 style="font-family:var(--fd);font-size:1.8rem;margin-bottom:1.5rem;color:var(--blk);font-weight:700">All Hospitals</h2>
+          <div class="t-card"><div class="t-hd">Hospital Registry</div><div style="overflow-x:auto"><table><thead><tr><th>License</th><th>Hospital</th><th>City</th><th>State</th><th>Status</th><th>Units</th><th>Actions</th></tr></thead><tbody id="a-hosps-tb"></tbody></table></div></div>
+        </div>
+        <div class="a-sec" id="asec-approvals">
+          <h2 style="font-family:var(--fd);font-size:1.8rem;margin-bottom:1.5rem;color:var(--blk);font-weight:700">Pending Approvals</h2>
+          <div class="t-card"><div class="t-hd">Hospital Approval Requests</div><div style="overflow-x:auto"><table><thead><tr><th>Hospital</th><th>License</th><th>City</th><th>State</th><th>Date</th><th>Actions</th></tr></thead><tbody id="a-approv-tb"></tbody></table></div></div>
+        </div>
+        <div class="a-sec" id="asec-stock">
+          <h2 style="font-family:var(--fd);font-size:1.8rem;margin-bottom:1.5rem;color:var(--blk);font-weight:700">State-wise Blood Availability</h2>
+          <div class="state-grid" id="state-grid"></div>
+        </div>
+        <div class="a-sec" id="asec-analytics">
+          <h2 style="font-family:var(--fd);font-size:1.8rem;margin-bottom:1.5rem;color:var(--blk);font-weight:700">Analytics</h2>
+          <div class="an-row">
+            <div class="chart-card"><div class="chart-title">Blood Group Demand</div><div class="bar-chart" id="a-chart-blood"></div></div>
+            <div class="chart-card"><div class="chart-title">Top Donating Cities</div><div id="a-chart-cities"></div></div>
+          </div>
+        </div>
+        <div class="a-sec" id="asec-reports">
+          <h2 style="font-family:var(--fd);font-size:1.8rem;margin-bottom:1.5rem;color:var(--blk);font-weight:700">Monthly Reports</h2>
+          <div class="t-card"><div class="t-hd"><span>Report Generator</span><button class="btn-p" onclick="genReport()" style="font-size:0.85rem;padding:8px 16px">📥 Generate Report</button></div><div id="report-out" style="padding:1.5rem"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DONOR PROFILE ── -->
+  <div id="page-profile" class="page">
+    <div class="sec"><div class="form-page">
+      <div class="profile-card">
+        <div class="profile-hd">
+          <div class="profile-title">👤 My Donor Profile</div>
+          <button class="btn-out" onclick="doSignOut()">Sign Out</button>
+        </div>
+        <div id="profile-card-display" style="margin-bottom:2rem"></div>
+        <div id="profile-details"></div>
+        <div class="remind" style="margin-top:0">
+          <span style="font-size:1.75rem;flex-shrink:0">🔔</span>
+          <div><div style="font-weight:700;color:var(--blk);margin-bottom:2px">Donation Reminder</div><div style="font-size:0.875rem;color:var(--g600)" id="profile-reminder">Your next eligible date will appear here.</div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+<!-- Donor ID modal -->
+<div class="overlay" id="modal-donorid">
+  <div class="modal" style="max-width:460px">
+    <button class="modal-x" onclick="closeModal('modal-donorid')">✕</button>
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem">🎉</div>
+      <h2 style="font-size:1.6rem">Registration Successful!</h2>
+      <p>Your Digital Donor ID has been created</p>
+    </div>
+    <div id="donor-id-display"></div>
+    <p style="text-align:center;color:var(--g600);font-size:0.8rem;margin-top:1rem">📸 Screenshot to save your Donor ID card</p>
+    <button class="btn-p" onclick="closeModal('modal-donorid');goDashboard()" style="width:100%;justify-content:center;margin-top:1rem;padding:13px">Go to My Profile →</button>
+  </div>
+</div>
+
+<!-- Emergency modal -->
+<div class="overlay" id="modal-emergency">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('modal-emergency')">✕</button>
+    <div style="font-size:3rem;text-align:center;margin-bottom:0.75rem">🚨</div>
+    <h2>Emergency Blood Request</h2>
+    <p>Submit an urgent request. All matching donors will be notified immediately.</p>
+    <div class="mfield"><label>Patient Name</label><input type="text" id="em-patient" placeholder="Patient's full name"></div>
+    <div class="mfield"><label>Blood Group Required *</label><select id="em-blood"><option value="">Select Blood Group</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+    <div class="mfield"><label>Units Required</label><input type="number" id="em-units" placeholder="Number of units" min="1"></div>
+    <div class="mfield"><label>Hospital / Location</label><input type="text" id="em-loc" placeholder="Hospital name or address"></div>
+    <div class="mfield"><label>Contact Number *</label><input type="tel" id="em-contact" placeholder="+91 XXXXX XXXXX"></div>
+    <button class="btn-em-send" onclick="submitEmergency()">🚨 Send Emergency Alert Now</button>
+  </div>
+</div>
+
+<!-- Contact donor modal -->
+<div class="overlay" id="modal-contact">
+  <div class="modal" style="max-width:440px">
+    <button class="modal-x" onclick="closeModal('modal-contact')">✕</button>
+    <div style="font-size:2.5rem;text-align:center;margin-bottom:0.75rem">📞</div>
+    <h2>Contact Donor</h2>
+    <div id="contact-info" style="margin-top:1rem"></div>
+    <button class="btn-p" onclick="closeModal('modal-contact')" style="width:100%;justify-content:center;margin-top:1.5rem;padding:12px">Close</button>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════════════════════
+// DATABASE
+// ══════════════════════════════════════════════
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem('bb2_'+k)||'null'); } catch { return null; } },
+  set(k,v) { localStorage.setItem('bb2_'+k,JSON.stringify(v)); },
+  def(k,d) { return this.get(k)??d; }
+};
+
+const BGs = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+
+function seed() {
+  if (DB.get('seeded')) { updateAuthStats(); return; }
+  DB.set('donors', [
+    {id:'BBD001',name:'Rahul Sharma',age:28,gender:'Male',blood:'O+',phone:'9876543210',email:'rahul@email.com',city:'Mumbai',state:'Maharashtra',lastDonation:'2023-09-15',availability:'Available',password:'donor123',reg:new Date().toISOString()},
+    {id:'BBD002',name:'Priya Patel',age:32,gender:'Female',blood:'A+',phone:'9123456789',email:'priya@email.com',city:'Delhi',state:'Delhi',lastDonation:'2023-08-20',availability:'Available',password:'donor123',reg:new Date().toISOString()},
+    {id:'BBD003',name:'Amit Kumar',age:25,gender:'Male',blood:'B+',phone:'9871234560',email:'amit@email.com',city:'Bengaluru',state:'Karnataka',lastDonation:'2024-01-10',availability:'Not Available',password:'donor123',reg:new Date().toISOString()},
+    {id:'BBD004',name:'Sunita Verma',age:35,gender:'Female',blood:'AB+',phone:'9765432108',email:'sunita@email.com',city:'Chennai',state:'Tamil Nadu',lastDonation:'2023-07-01',availability:'Available',password:'donor123',reg:new Date().toISOString()},
+    {id:'BBD005',name:'Karan Singh',age:29,gender:'Male',blood:'O-',phone:'9654321087',email:'karan@email.com',city:'Hyderabad',state:'Telangana',lastDonation:'2023-10-05',availability:'Available',password:'donor123',reg:new Date().toISOString()},
+    {id:'BBD006',name:'Meera Nair',age:26,gender:'Female',blood:'B-',phone:'9543210876',email:'meera@email.com',city:'Pune',state:'Maharashtra',lastDonation:'2023-11-15',availability:'Available',password:'donor123',reg:new Date().toISOString()},
+    {id:'BBD007',name:'Suresh Gupta',age:40,gender:'Male',blood:'A-',phone:'9432109765',email:'suresh@email.com',city:'Jaipur',state:'Rajasthan',lastDonation:'2023-06-30',availability:'Available',password:'donor123',reg:new Date().toISOString()}
+  ]);
+  DB.set('hospitals', [
+    {id:'BBH001',name:'AIIMS Delhi',license:'DL-MED-001',phone:'011-26588500',email:'aiims@delhi.gov.in',city:'Delhi',state:'Delhi',status:'approved',password:'hosp123',stock:{'A+':45,'A-':12,'B+':38,'B-':8,'AB+':15,'AB-':4,'O+':60,'O-':10},reg:new Date().toISOString()},
+    {id:'BBH002',name:'Tata Memorial Hospital',license:'MH-MED-002',phone:'022-24177000',email:'tmc@tata.org',city:'Mumbai',state:'Maharashtra',status:'approved',password:'hosp123',stock:{'A+':30,'A-':6,'B+':22,'B-':3,'AB+':8,'AB-':2,'O+':42,'O-':7},reg:new Date().toISOString()},
+    {id:'BBH003',name:'Apollo Hospital',license:'TN-MED-003',phone:'044-28296000',email:'apollo@hospitals.in',city:'Chennai',state:'Tamil Nadu',status:'approved',password:'hosp123',stock:{'A+':20,'A-':4,'B+':18,'B-':2,'AB+':5,'AB-':1,'O+':28,'O-':4},reg:new Date().toISOString()},
+    {id:'BBH004',name:'Fortis Hospital',license:'KA-MED-004',phone:'080-66214444',email:'fortis@bengaluru.in',city:'Bengaluru',state:'Karnataka',status:'pending',password:'hosp123',stock:{'A+':0,'A-':0,'B+':0,'B-':0,'AB+':0,'AB-':0,'O+':0,'O-':0},reg:new Date().toISOString()}
+  ]);
+  DB.set('emreqs',[]);
+  DB.set('seeded',true);
+  updateAuthStats();
+}
+
+// ══════════════════════════════════════════════
+// AUTH SCREEN
+// ══════════════════════════════════════════════
+let loginRole = 'donor';
+let signupRole = 'donor';
+let isHindi = false;
+
+function updateAuthStats() {
+  const d = DB.def('donors',[]);
+  const h = DB.def('hospitals',[]).filter(x=>x.status==='approved');
+  let u=0; h.forEach(x=>{ if(x.stock) Object.values(x.stock).forEach(v=>u+=v); });
+  setText('ls-d', d.length);
+  setText('ls-h', h.length);
+  setText('ls-u', u);
+}
+
+function switchAuthTab(tab) {
+  ['in','up'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('on', t===tab);
+    document.getElementById('panel-'+t).classList.toggle('on', t===tab);
+  });
+}
+
+function setLoginRole(role) {
+  loginRole = role;
+  ['donor','hospital','admin'].forEach(r => document.getElementById('lr-'+r).classList.toggle('on',r===role));
+}
+
+function setSignupRole(role) {
+  signupRole = role;
+  ['donor','hospital','admin'].forEach(r => document.getElementById('ur-'+r).classList.toggle('on',r===role));
+  document.getElementById('form-donor-signup').style.display = role==='donor'?'block':'none';
+  document.getElementById('form-hosp-signup').style.display = role==='hospital'?'block':'none';
+  document.getElementById('form-admin-signup').style.display = role==='admin'?'block':'none';
+}
+
+function toggleEye(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type==='password' ? 'text' : 'password';
+  btn.textContent = inp.type==='password' ? '👁️' : '🙈';
+}
+
+function checkElig() {
+  const v = document.getElementById('su-last');
+  const msg = document.getElementById('elig-msg');
+  if (!msg || !v) return;
+  const last = v.value;
+  if (!last) { msg.style.display='none'; return; }
+  const diff = (Date.now()-new Date(last))/(1000*86400);
+  msg.style.display='flex';
+  if (diff>=90) { msg.className='elig ok'; msg.innerHTML='✅ You are <strong>eligible</strong> to donate blood!'; }
+  else { msg.className='elig err'; msg.innerHTML=`⏳ Wait <strong>${Math.ceil(90-diff)} more days</strong> — 90-day gap required.`; }
+}
+
+function checkDRElig() {
+  const last = document.getElementById('dr-last').value;
+  const msg = document.getElementById('dr-elig');
+  if (!last) { msg.style.display='none'; return; }
+  const diff = (Date.now()-new Date(last))/(1000*86400);
+  msg.style.display='flex';
+  if (diff>=90) { msg.className='elig ok f-full'; msg.innerHTML='✅ You are <strong>eligible</strong> to donate!'; }
+  else { msg.className='elig err f-full'; msg.innerHTML=`⏳ Wait <strong>${Math.ceil(90-diff)} more days</strong> — 90-day gap required.`; }
+}
+
+function doLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('l-email').value.trim();
+  const pw = document.getElementById('l-pw').value;
+  if (loginRole==='admin') {
+    if (email==='admin@bloodbridge.in' && pw==='admin123') {
+      DB.set('user',{type:'admin',data:{name:'Administrator',email}});
+      toast('✅ Welcome, Administrator!','ok');
+      setTimeout(()=>launchApp('admin'),700);
+    } else toast('❌ Invalid admin credentials','');
+    return;
+  }
+  if (loginRole==='hospital') {
+    const h = DB.def('hospitals',[]).find(x=>(x.email===email||x.phone===email)&&x.password===pw);
+    if (!h) { toast('❌ Invalid credentials',''); return; }
+    if (h.status==='pending') { toast('⏳ Account pending admin approval','warn'); return; }
+    DB.set('user',{type:'hospital',data:h});
+    toast('✅ Welcome, '+h.name+'!','ok');
+    setTimeout(()=>launchApp('hospital'),700);
+    return;
+  }
+  const d = DB.def('donors',[]).find(x=>(x.email===email||x.phone===email)&&x.password===pw);
+  if (!d) { toast('❌ Invalid credentials',''); return; }
+  DB.set('user',{type:'donor',data:d});
+  toast('✅ Welcome back, '+d.name.split(' ')[0]+'!','ok');
+  setTimeout(()=>launchApp('donor'),700);
+}
+
+function doRegisterDonor(e) {
+  e.preventDefault();
+  const pw=val('su-pw'), cpw=val('su-cpw');
+  if (pw!==cpw) { toast('❌ Passwords do not match',''); return; }
+  const last=val('su-last');
+  if (last && (Date.now()-new Date(last))/(1000*86400)<90) { toast('⏳ Not eligible yet — 90-day gap required','warn'); return; }
+  const donors=DB.def('donors',[]);
+  const id='BBD'+String(donors.length+1).padStart(3,'0');
+  const donor={id,name:val('su-name'),age:val('su-age'),gender:val('su-gender'),blood:val('su-blood'),phone:val('su-phone'),email:val('su-email'),city:val('su-city'),state:val('su-state'),lastDonation:last,availability:val('su-avail'),password:pw,reg:new Date().toISOString()};
+  donors.push(donor);
+  DB.set('donors',donors);
+  DB.set('user',{type:'donor',data:donor});
+  updateAuthStats();
+  showDonorIdModal(donor);
+}
+
+function doRegisterHospital(e) {
+  e.preventDefault();
+  const pw=val('hs-pw'), cpw=val('hs-cpw');
+  if (pw!==cpw) { toast('❌ Passwords do not match',''); return; }
+  const hosps=DB.def('hospitals',[]);
+  const id='BBH'+String(hosps.length+1).padStart(3,'0');
+  hosps.push({id,name:val('hs-name'),license:val('hs-lic'),phone:val('hs-phone'),email:val('hs-email'),city:val('hs-city'),state:val('hs-state'),password:pw,status:'pending',stock:Object.fromEntries(BGs.map(b=>[b,0])),reg:new Date().toISOString()});
+  DB.set('hospitals',hosps);
+  toast('🏥 Registration submitted! Awaiting admin approval.','ok');
+  document.getElementById('form-hosp-signup').reset();
+  switchAuthTab('in'); setLoginRole('hospital');
+}
+
+function showDonorIdModal(donor) {
+  const next = donor.lastDonation ? new Date(new Date(donor.lastDonation).getTime()+90*86400000).toLocaleDateString('en-IN') : 'Eligible Now';
+  document.getElementById('donor-id-display').innerHTML = donorCardHTML(donor, next);
+  openModal('modal-donorid');
+}
+
+function donorCardHTML(d, next) {
+  return `<div class="donor-card">
+    <div class="dc-hdr"><div class="dc-logo">🩸</div><div><div class="dc-bn">BloodBridge</div><div class="dc-bs">Digital Donor Card</div></div></div>
+    <div class="dc-name">${d.name}</div>
+    <div class="dc-blood">${d.blood}</div>
+    <div class="dc-grid">
+      <div><div class="dc-fl">Age / Gender</div><div class="dc-fv">${d.age} / ${d.gender}</div></div>
+      <div><div class="dc-fl">Location</div><div class="dc-fv">${d.city}, ${d.state}</div></div>
+      <div><div class="dc-fl">Phone</div><div class="dc-fv">${d.phone}</div></div>
+      <div><div class="dc-fl">Next Eligible</div><div class="dc-fv">${next}</div></div>
+    </div>
+    <div class="dc-id">${d.id} · ${new Date().getFullYear()}</div>
+  </div>`;
+}
+
+function goDashboard() {
+  const u = DB.get('user');
+  if (!u) return;
+  // If auth screen is still showing, launch the full app
+  const authActive = document.getElementById('auth-screen').classList.contains('active');
+  if (authActive) {
+    launchApp(u.type);
+  } else {
+    showPage(u.type==='donor' ? 'profile' : u.type==='hospital' ? 'hosp-dash' : 'admin');
+  }
+}
+
+// ══════════════════════════════════════════════
+// APP LAUNCH
+// ══════════════════════════════════════════════
+function launchApp(role) {
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  window.scrollTo(0,0);
+  setNavForRole(role);
+  if (role==='admin') showPage('admin');
+  else if (role==='hospital') showPage('hosp-dash');
+  else showPage('home');
+}
+
+function doSignOut() {
+  DB.set('user',null);
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('auth-screen').classList.add('active');
+  toast('Signed out successfully','ok');
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nl').forEach(l=>l.classList.remove('on'));
+  const pg = document.getElementById('page-'+id);
+  if (pg) pg.classList.add('on');
+  const nav = document.getElementById('nav-'+id);
+  if (nav) nav.classList.add('on');
+  window.scrollTo(0,0);
+  if (id==='home') { renderHomeStats(); renderBGGrid(); renderCharts(); }
+  if (id==='hosp-dash') renderHospDash();
+  if (id==='admin') renderAdmin();
+  if (id==='profile') renderProfile();
+}
+
+function setNavForRole(role) {
+  const show = id => { const e=document.getElementById(id); if(e) e.style.display=''; };
+  const hide = id => { const e=document.getElementById(id); if(e) e.style.display='none'; };
+  // Reset all
+  ['nav-donor-reg','nav-hosp-reg','nav-search','nav-profile','nav-hosp-dash','nav-admin'].forEach(hide);
+  if (role === 'admin') {
+    show('nav-search'); show('nav-admin');
+  } else if (role === 'hospital') {
+    show('nav-search'); show('nav-hosp-dash');
+  } else {
+    // donor or default
+    show('nav-donor-reg'); show('nav-search'); show('nav-profile');
+  }
+}
+
+function toggleMobNav() { document.getElementById('mob-nav').classList.toggle('open'); }
+function closeMobNav() { document.getElementById('mob-nav').classList.remove('open'); }
+window.addEventListener('scroll',()=>{ const n=document.getElementById('navbar'); if(n) n.classList.toggle('scr',window.scrollY>20); });
+
+// ══════════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════════
+function renderHomeStats() {
+  const d=DB.def('donors',[]), h=DB.def('hospitals',[]).filter(x=>x.status==='approved');
+  let u=0; h.forEach(x=>{ if(x.stock) Object.values(x.stock).forEach(v=>u+=v); });
+  animCount('st-d',d.length); animCount('st-h',h.length); animCount('st-u',u); animCount('st-s',d.length*3);
+  animCount('hms-d',d.length); animCount('hms-h',h.length); animCount('hms-u',u);
+}
+
+function animCount(id,target) {
+  const el=document.getElementById(id); if(!el) return;
+  let n=0; const step=Math.max(1,target/70);
+  const t=setInterval(()=>{ n=Math.min(n+step,target); el.textContent=Math.floor(n).toLocaleString('en-IN'); if(n>=target)clearInterval(t); },16);
+}
+
+function renderBGGrid() {
+  const hospitals=DB.def('hospitals',[]).filter(h=>h.status==='approved');
+  const donors=DB.def('donors',[]);
+  const units={}, dcnt={};
+  BGs.forEach(b=>{ units[b]=0; dcnt[b]=0; });
+  hospitals.forEach(h=>{ if(h.stock) Object.entries(h.stock).forEach(([b,v])=>{ if(units[b]!==undefined) units[b]+=v; }); });
+  donors.forEach(d=>{ if(dcnt[d.blood]!==undefined) dcnt[d.blood]++; });
+  const g=document.getElementById('bg-grid'); if(!g) return;
+  g.innerHTML=BGs.map(b=>`<div class="bg-card" onclick="quickSearch('${b}')">
+    <div class="bg-badge">${b}</div>
+    <div class="bg-count">${units[b]}</div>
+    <div class="bg-lbl">Units Available</div>
+    <div style="font-size:0.72rem;color:var(--g600);margin-top:3px">${dcnt[b]} Donors</div>
+  </div>`).join('');
+}
+
+function quickSearch(bg) { showPage('search'); document.getElementById('s-blood').value=bg; doSearch(); }
+
+function renderCharts() {
+  const bgs=['O+','A+','B+','AB+','O-','A-','B-','AB-'];
+  const pct=[38,27,20,8,4,2,1,0.5];
+  ['chart-blood','a-chart-blood'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.innerHTML=bgs.map((b,i)=>`<div class="bar-item"><div class="bar-lbl">${b}</div><div class="bar-bg"><div class="bar-fill" style="width:${pct[i]/0.38}%"><span class="bar-n">${pct[i]}%</span></div></div></div>`).join('');
+  });
+  const donors=DB.def('donors',[]);
+  const cities={};
+  donors.forEach(d=>{ cities[d.city]=(cities[d.city]||0)+1; });
+  const sorted=Object.entries(cities).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const medals=['🥇','🥈','🥉','4️⃣','5️⃣'];
+  ['chart-cities','a-chart-cities'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.innerHTML=sorted.length ? sorted.map(([c,n],i)=>`<div class="city-item"><div class="city-name">${medals[i]} ${c}</div><span class="city-count">${n} donors</span></div>`).join('') : '<p style="color:var(--g600);text-align:center;padding:1rem">No data yet</p>';
+  });
+}
+
+// ══════════════════════════════════════════════
+// DONOR REGISTER PAGE
+// ══════════════════════════════════════════════
+function submitDonorReg(e) {
+  e.preventDefault();
+  const pw=val('dr-pw'), cpw=val('dr-cpw');
+  if(pw!==cpw) { toast('❌ Passwords do not match',''); return; }
+  const last=val('dr-last');
+  if(last && (Date.now()-new Date(last))/(1000*86400)<90) { toast('⏳ Not eligible — 90-day gap required','warn'); return; }
+  const donors=DB.def('donors',[]);
+  const id='BBD'+String(donors.length+1).padStart(3,'0');
+  const donor={id,name:val('dr-name'),age:val('dr-age'),gender:val('dr-gender'),blood:val('dr-blood'),phone:val('dr-phone'),email:val('dr-email'),city:val('dr-city'),state:val('dr-state'),lastDonation:last,availability:val('dr-avail'),password:pw,reg:new Date().toISOString()};
+  donors.push(donor);
+  DB.set('donors',donors);
+  DB.set('user',{type:'donor',data:donor});
+  showDonorIdModal(donor);
+  document.querySelector('#page-donor-reg form').reset();
+}
+
+// ══════════════════════════════════════════════
+// HOSPITAL REGISTER PAGE
+// ══════════════════════════════════════════════
+function submitHospReg(e) {
+  e.preventDefault();
+  const pw=val('hr-pw'), cpw=val('hr-cpw');
+  if(pw!==cpw) { toast('❌ Passwords do not match',''); return; }
+  const hosps=DB.def('hospitals',[]);
+  const id='BBH'+String(hosps.length+1).padStart(3,'0');
+  hosps.push({id,name:val('hr-name'),license:val('hr-lic'),phone:val('hr-phone'),email:val('hr-email'),city:val('hr-city'),state:val('hr-state'),password:pw,status:'pending',stock:Object.fromEntries(BGs.map(b=>[b,0])),reg:new Date().toISOString()});
+  DB.set('hospitals',hosps);
+  toast('🏥 Submitted! Awaiting admin approval.','ok');
+  document.querySelector('#page-hosp-reg form').reset();
+}
+
+// ══════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════
+function doSearch() {
+  const bg=val('s-blood'), state=val('s-state'), city=val('s-city').toLowerCase();
+  const donors=DB.def('donors',[]).filter(d=>{
+    if(bg&&d.blood!==bg) return false;
+    if(state&&d.state!==state) return false;
+    if(city&&!d.city.toLowerCase().includes(city)) return false;
+    return true;
+  });
+  const hosps=DB.def('hospitals',[]).filter(h=>{
+    if(h.status!=='approved') return false;
+    if(state&&h.state!==state) return false;
+    if(city&&!h.city.toLowerCase().includes(city)) return false;
+    if(bg&&(!h.stock||h.stock[bg]===0)) return false;
+    return true;
+  });
+  const res=document.getElementById('search-results');
+  const emp=document.getElementById('search-empty');
+  if(!donors.length&&!hosps.length) { res.style.display='none'; emp.style.display='block'; return; }
+  res.style.display='grid'; emp.style.display='none';
+  setText('res-dc', donors.length);
+  setText('res-hc', hosps.length);
+  document.getElementById('donors-list').innerHTML=donors.map(d=>`
+    <div class="donor-item">
+      <div class="d-av">${d.name[0]}</div>
+      <div class="d-inf">
+        <div class="d-nm">${d.name}</div>
+        <div class="d-mt">${d.blood} · ${d.city}, ${d.state}</div>
+        <span class="${d.availability==='Available'?'avail':'unavail'}">${d.availability}</span>
+      </div>
+      ${d.availability==='Available'?`<button class="contact-btn" onclick="contactDonor('${d.id}')">Contact</button>`:''}
+    </div>`).join('');
+  document.getElementById('hosps-list').innerHTML=hosps.map(h=>`
+    <div class="hosp-item">
+      <div class="h-ic">🏥</div>
+      <div class="d-inf">
+        <div class="d-nm">${h.name}</div>
+        <div class="d-mt">${h.city}, ${h.state}</div>
+        ${bg?`<div class="d-mt" style="font-weight:700;color:var(--red)">${bg}: ${h.stock[bg]} units</div>`:''}
+      </div>
+      <button class="contact-btn" onclick="alert('📞 ${h.phone}')">Call</button>
+    </div>`).join('');
+}
+
+function contactDonor(id) {
+  const d=DB.def('donors',[]).find(x=>x.id===id); if(!d) return;
+  document.getElementById('contact-info').innerHTML=`
+    <div style="background:var(--red-p);border-radius:14px;padding:1.5rem;text-align:center">
+      <div style="font-size:3rem;margin-bottom:0.5rem">${d.blood}</div>
+      <div style="font-family:var(--fd);font-size:1.2rem;font-weight:700">${d.name}</div>
+      <div style="color:var(--g600);margin:0.5rem 0;font-size:0.875rem">${d.city}, ${d.state}</div>
+      <a href="tel:${d.phone}" style="font-size:1.3rem;font-weight:700;color:var(--red);text-decoration:none">📞 ${d.phone}</a>
+      ${d.email?`<div style="margin-top:0.5rem"><a href="mailto:${d.email}" style="color:var(--info);font-size:0.9rem">✉️ ${d.email}</a></div>`:''}
+      <div style="margin-top:1rem"><span class="avail" style="font-size:0.875rem;padding:4px 14px">${d.availability}</span></div>
+    </div>`;
+  openModal('modal-contact');
+}
+
+function useGPS() {
+  if(!navigator.geolocation) { toast('GPS not supported','warn'); return; }
+  toast('📍 Detecting location…','');
+  navigator.geolocation.getCurrentPosition(()=>{ toast('📍 Location found! Searching…','ok'); doSearch(); },()=>{ toast('Using all-India search','warn'); doSearch(); });
+}
+
+function sendEmAlert() {
+  const bg=val('s-blood');
+  if(!bg) { toast('Please select a blood group first','warn'); return; }
+  toast(`🚨 Emergency alert sent to all ${bg} donors!`,'ok');
+}
+
+// ══════════════════════════════════════════════
+// HOSPITAL DASHBOARD
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// HOSPITAL COMMAND CENTER — JS ENGINE
+// ══════════════════════════════════════════════
+
+// HCC static data
+const HCC_BGs = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+const HCC_expiryData = [
+  {id:'BU-001',group:'O-', collected:'2024-11-08',expiry:'2024-12-25',daysLeft:3, temp:5.8,status:'critical'},
+  {id:'BU-002',group:'B-', collected:'2024-11-10',expiry:'2024-12-26',daysLeft:4, temp:4.5,status:'critical'},
+  {id:'BU-003',group:'AB-',collected:'2024-11-05',expiry:'2024-12-28',daysLeft:6, temp:4.1,status:'warning'},
+  {id:'BU-004',group:'A-', collected:'2024-11-15',expiry:'2024-12-31',daysLeft:9, temp:4.0,status:'warning'},
+  {id:'BU-005',group:'A+', collected:'2024-11-20',expiry:'2025-01-20',daysLeft:29,temp:4.2,status:'safe'},
+  {id:'BU-006',group:'B+', collected:'2024-11-22',expiry:'2025-01-22',daysLeft:31,temp:3.8,status:'safe'},
+  {id:'BU-007',group:'O+', collected:'2024-11-24',expiry:'2025-01-24',daysLeft:33,temp:4.3,status:'safe'},
+];
+const HCC_storageUnits = [
+  {id:'REF-A',name:'Refrigeration Unit A',blood:'A+, A-, O+',temp:4.2,humidity:65,units:57,status:'ok'},
+  {id:'REF-B',name:'Refrigeration Unit B',blood:'B+, B-',    temp:8.2,humidity:70,units:41,status:'warn'},
+  {id:'REF-C',name:'Refrigeration Unit C',blood:'AB+, AB-',  temp:3.9,humidity:62,units:26,status:'ok'},
+  {id:'REF-D',name:'Freezer Unit D',       blood:'O-',        temp:-18, humidity:45,units:2, status:'ok'},
+];
+const HCC_donorResponses = [
+  {id:'BBD-R1',name:'Rahul Sharma',  blood:'O+', city:'Delhi',dist:'2.1 km',status:'Accepted', phone:'9876543210'},
+  {id:'BBD-R2',name:'Priya Patel',   blood:'A+', city:'Delhi',dist:'3.8 km',status:'Pending',  phone:'9123456789'},
+  {id:'BBD-R3',name:'Amit Kumar',    blood:'B+', city:'Delhi',dist:'1.4 km',status:'Accepted', phone:'9871234560'},
+  {id:'BBD-R4',name:'Sunita Verma',  blood:'AB+',city:'Delhi',dist:'5.2 km',status:'Pending',  phone:'9765432108'},
+  {id:'BBD-R5',name:'Karan Singh',   blood:'O-', city:'Delhi',dist:'0.8 km',status:'Accepted', phone:'9654321087'},
+  {id:'BBD-R6',name:'Meera Nair',    blood:'B-', city:'Delhi',dist:'4.6 km',status:'Declined', phone:'9543210876'},
+];
+let HCC_camps = [
+  {name:'Winter Blood Drive 2025',location:'Hospital Campus',    date:'2025-01-15',target:150,registered:89, status:'Upcoming'},
+  {name:'Corporate Blood Camp',   location:'Business District',  date:'2025-01-20',target:100,registered:62, status:'Upcoming'},
+  {name:'Annual Mega Drive',      location:'City Convention Hall',date:'2025-02-10',target:500,registered:124,status:'Open'},
+  {name:'Community Health Fair',  location:'Community Centre',   date:'2024-11-15',target:80, registered:80, status:'Completed'},
+];
+const HCC_emHistory = [
+  {id:'EM-001',blood:'O-', units:5, activated:'2024-11-20 14:30',notified:42,responded:18,fulfilled:5, status:'Fulfilled'},
+  {id:'EM-002',blood:'B-', units:3, activated:'2024-11-18 09:15',notified:28,responded:11,fulfilled:3, status:'Fulfilled'},
+  {id:'EM-003',blood:'AB+',units:8, activated:'2024-11-15 22:45',notified:65,responded:22,fulfilled:7, status:'Partial'},
+  {id:'EM-004',blood:'O+', units:10,activated:'2024-11-10 11:00',notified:89,responded:34,fulfilled:10,status:'Fulfilled'},
+];
+const HCC_reportOpts = [
+  {icon:'📊',bg:'linear-gradient(135deg,#C41230,#FF6B85)',name:'Monthly Stock Report',      desc:'Complete inventory, usage and expiry analysis',type:'monthly'},
+  {icon:'🚨',bg:'linear-gradient(135deg,#FF2D55,#C41230)',name:'Emergency Summary Report',  desc:'Alerts, donor responses and fulfillment rate',type:'emergency'},
+  {icon:'📈',bg:'linear-gradient(135deg,#0EA5E9,#0284C7)',name:'Blood Demand Analytics',    desc:'Most requested types, seasonal trends',type:'analytics'},
+  {icon:'🏕️',bg:'linear-gradient(135deg,#12B76A,#059669)',name:'Donation Camp Report',     desc:'Camp registrations, totals, efficiency metrics',type:'camps'},
+  {icon:'⏳',bg:'linear-gradient(135deg,#F79009,#B45309)',name:'Expiry & Waste Report',     desc:'Units expired, waste %, storage performance',type:'expiry'},
+  {icon:'📋',bg:'linear-gradient(135deg,#8B5CF6,#6D28D9)',name:'Annual Compliance Report',  desc:'Full audit trail and regulatory data',type:'annual'},
+];
+let hccChartsInit = false;
+
+// ── Main entry: called when hospital logs in ──
+function renderHospDash() {
+  const u = DB.get('user');
+  if (!u || u.type !== 'hospital') return;
+  const hosps = DB.def('hospitals', []);
+  const h = hosps.find(x => x.id === u.data.id) || u.data;
+
+  // Populate sidebar & topbar identity
+  const av = h.name ? h.name[0].toUpperCase() : 'H';
+  ['hcc-hosp-av-sb','hcc-topbar-av'].forEach(id => setText(id, av));
+  ['hcc-hosp-name-sb','hcc-topbar-name'].forEach(id => setText(id, h.name));
+  setText('hcc-lic-txt', `License Verified · ${h.license || 'LIC-XXX'}`);
+
+  // Populate settings fields
+  const sn = document.getElementById('hcc-set-hosp-name'); if(sn) sn.value = h.name || '';
+  const sl = document.getElementById('hcc-set-lic');       if(sl) sl.value = h.license || '';
+  const se = document.getElementById('hcc-set-email');     if(se) se.value = h.email || '';
+
+  // Build blood data from DB stock
+  const stock = h.stock || Object.fromEntries(HCC_BGs.map(b => [b, 0]));
+  const totalUnits = Object.values(stock).reduce((s, v) => s + v, 0);
+  const allDonors  = DB.def('donors', []);
+
+  // KPIs
+  setText('hcc-kpi-total', totalUnits);
+  setText('hcc-kpi-donors', allDonors.length.toLocaleString('en-IN'));
+  // Expiring count (units < 10 units treated as potentially expiring for demo)
+  const expiringCount = HCC_expiryData.filter(e => e.daysLeft <= 7).length;
+  setText('hcc-kpi-exp', expiringCount);
+
+  // Dashboard alerts
+  hccRenderAlerts(stock);
+
+  // Blood grids
+  hccRenderBloodGrid('hcc-dash-blood-grid', stock);
+  hccRenderBloodGrid('hcc-inv-blood-grid', stock);
+
+  // Bar chart
+  hccRenderBarChart(stock);
+
+  // Inventory alerts
+  hccRenderInvAlerts(stock);
+
+  // Expiry table
+  hccRenderExpiryTable(HCC_expiryData);
+
+  // Emergency history
+  hccRenderEmHistory();
+
+  // Responses
+  hccRenderResponses();
+
+  // Camps
+  hccRenderCamps();
+
+  // Monitor
+  hccRenderMonitor();
+
+  // Reports
+  hccRenderReports();
+
+  // Go to dashboard section
+  hccNav('dash', document.querySelector('#hcc-sidebar .hcc-nl'));
+
+  // Welcome toast
+  setTimeout(() => hccToast(`🏥 Welcome back, ${h.name}. ${expiringCount} units expiring soon.`, 'warn'), 600);
+}
+
+function updateStock() {
+  // Keep backward compat — reroute to HCC add stock modal
+  hccOpenModal('hcc-modal-addstock');
+}
+
+// ── Navigation ──
+function hccNav(sec, btn) {
+  document.querySelectorAll('.hcc-section').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('#hcc-sidebar .hcc-nl').forEach(l => l.classList.remove('on'));
+  const el = document.getElementById('hcc-sec-' + sec);
+  if (el) el.classList.add('on');
+  if (btn) btn.classList.add('on');
+  const titles = {dash:'Dashboard',inventory:'Blood Inventory',emergency:'Emergency Alerts',responses:'Donor Responses',camps:'Donation Camps',monitoring:'Storage Monitor',analytics:'Analytics',reports:'Reports',settings:'Settings'};
+  setText('hcc-topbar-title', titles[sec] || sec);
+  if (sec === 'analytics') setTimeout(hccInitCharts, 120);
+  hccCloseSidebar();
+}
+
+// ── Sidebar mobile ──
+function hccToggleSidebar() {
+  document.getElementById('hcc-sidebar').classList.toggle('open');
+  document.getElementById('hcc-mob-overlay').classList.toggle('open');
+}
+function hccCloseSidebar() {
+  document.getElementById('hcc-sidebar')?.classList.remove('open');
+  document.getElementById('hcc-mob-overlay')?.classList.remove('open');
+}
+
+// ── Modals ──
+function hccOpenModal(id) { document.getElementById(id)?.classList.add('open'); }
+function hccCloseModal(id) { document.getElementById(id)?.classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('hcc-modal-overlay')) e.target.classList.remove('open');
+});
+
+// ── Dashboard alerts ──
+function hccRenderAlerts(stock) {
+  const crit = HCC_BGs.filter(b => (stock[b] || 0) < 2);
+  const low  = HCC_BGs.filter(b => (stock[b] || 0) >= 2 && (stock[b] || 0) < 5);
+  const exp7 = HCC_expiryData.filter(e => e.daysLeft <= 7);
+  let html = '';
+  if (crit.length) html += `<div class="hcc-alert crit"><span>🚨</span><div><div class="hcc-alert-ttl">Critical: ${crit.join(', ')} below 2 units</div><div>Immediate replenishment required.</div></div><button class="hcc-alert-x" onclick="this.parentElement.style.display='none'">✕</button></div>`;
+  if (exp7.length) html += `<div class="hcc-alert warn"><span>⚠️</span><div><div class="hcc-alert-ttl">Expiring Soon: ${exp7.length} units expire within 7 days</div><div>Consider transferring to partner hospitals.</div></div><button class="hcc-alert-x" onclick="this.parentElement.style.display='none'">✕</button></div>`;
+  if (low.length && !crit.length) html += `<div class="hcc-alert warn"><span>⚠️</span><div><div class="hcc-alert-ttl">Low Stock: ${low.join(', ')} below 5 units</div></div><button class="hcc-alert-x" onclick="this.parentElement.style.display='none'">✕</button></div>`;
+  const el = document.getElementById('hcc-dash-alerts'); if(el) el.innerHTML = html;
+}
+
+// ── Blood grid ──
+function hccRenderBloodGrid(containerId, stock) {
+  const container = document.getElementById(containerId); if(!container) return;
+  container.innerHTML = HCC_BGs.map(bg => {
+    const units = stock[bg] || 0;
+    const capacity = 80;
+    const pct = Math.min(100, Math.round((units / capacity) * 100));
+    const status = units < 2 ? 'critical' : units < 5 ? 'moderate' : 'safe';
+    const badgeClass = {safe:'hcc-bst-safe',moderate:'hcc-bst-moderate',critical:'hcc-bst-critical'}[status];
+    const fillClass  = {safe:'hcc-bf-safe', moderate:'hcc-bf-moderate', critical:'hcc-bf-critical'}[status];
+    const label = {safe:'Safe',moderate:'Low',critical:'Critical'}[status];
+    const expRow = HCC_expiryData.find(e => e.group === bg);
+    const warnHTML = expRow && expRow.daysLeft <= 7 ? `<div class="hcc-bwarn">⚠️ Expires in ${expRow.daysLeft} days</div>` : '';
+    return `<div class="hcc-bc ${status}" onclick="hccNav('inventory',document.querySelectorAll('.hcc-nl')[1])">
+      <div class="hcc-bc-hdr"><div class="hcc-btype">${bg}</div><span class="hcc-bstatus ${badgeClass}">${label}</span></div>
+      <div class="hcc-bunits">${units}</div>
+      <div class="hcc-bunits-lbl">Units Available</div>
+      <div class="hcc-bbar"><div class="hcc-bbar-fill ${fillClass}" style="width:${pct}%"></div></div>
+      <div class="hcc-bmeta"><span>${pct}% capacity</span><span>Updated today</span></div>
+      ${warnHTML}
+      <div class="hcc-bc-acts">
+        <button class="hcc-btn hcc-btn-xs hcc-btn-s" onclick="event.stopPropagation();hccOpenModal('hcc-modal-addstock')">+ Add</button>
+        <button class="hcc-btn hcc-btn-xs hcc-btn-s" onclick="event.stopPropagation();hccOpenModal('hcc-modal-transfer')">Transfer</button>
+        ${status==='critical'?`<button class="hcc-btn hcc-btn-xs hcc-btn-or" onclick="event.stopPropagation();hccOpenModal('hcc-modal-emergency')">🚨 Alert</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Bar chart (inline, no Chart.js needed) ──
+function hccRenderBarChart(stock) {
+  const el = document.getElementById('hcc-dash-barchart'); if(!el) return;
+  const max = Math.max(...HCC_BGs.map(b => stock[b] || 0), 1);
+  el.innerHTML = HCC_BGs.map(b => {
+    const u = stock[b] || 0;
+    const w = Math.round((u / max) * 100);
+    const color = u < 2 ? 'background:linear-gradient(90deg,#F04438,#FF6B6B)' : u < 5 ? 'background:linear-gradient(90deg,#F79009,#FCD34D)' : '';
+    return `<div class="hcc-bar-item">
+      <div class="hcc-bar-lbl">${b}</div>
+      <div class="hcc-bar-bg"><div class="hcc-bar-fill" style="width:${w}%;${color}"><span class="hcc-bar-n">${u}</span></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Inventory alerts ──
+function hccRenderInvAlerts(stock) {
+  const crit = HCC_BGs.filter(b => (stock[b]||0) < 2);
+  const el = document.getElementById('hcc-inv-alerts'); if(!el) return;
+  el.innerHTML = crit.length
+    ? `<div class="hcc-alert crit"><span>🔴</span><div><div class="hcc-alert-ttl">${crit.length} Blood Groups Below Critical Threshold</div><div>${crit.join(', ')} — immediate attention required.</div></div><button class="hcc-alert-x" onclick="this.parentElement.style.display='none'">✕</button></div>` : '';
+}
+
+// ── Expiry table ──
+function hccRenderExpiryTable(data) {
+  const tb = document.getElementById('hcc-expiry-tb'); if(!tb) return;
+  const cmap = {critical:'hcc-cc',warning:'hcc-cm',safe:'hcc-cs'};
+  const clbl = {critical:'🔴 Critical',warning:'🟡 Expiring Soon',safe:'🟢 OK'};
+  tb.innerHTML = data.map(r => `<tr>
+    <td class="hcc-td-mono" style="font-size:.7rem">${r.id}</td>
+    <td><strong>${r.group}</strong></td>
+    <td style="font-size:.75rem;color:#667085">${r.collected}</td>
+    <td style="font-size:.75rem">${r.expiry}</td>
+    <td><span class="hcc-chip ${cmap[r.status]}">${r.daysLeft}d left</span></td>
+    <td class="${r.temp>6?'hcc-temp-warn':'hcc-temp-ok'}" style="font-family:'Courier New',monospace;font-size:.78rem">${r.temp}°C</td>
+    <td><span class="hcc-chip ${cmap[r.status]}">${clbl[r.status]}</span></td>
+    <td>${r.status!=='safe'?`<button class="hcc-btn hcc-btn-xs hcc-btn-or" onclick="hccOpenModal('hcc-modal-transfer')">Use Now</button>`:`<button class="hcc-btn hcc-btn-xs hcc-btn-s">Details</button>`}</td>
+  </tr>`).join('');
+}
+
+function hccFilterExpiry() {
+  const v = document.getElementById('hcc-exp-filter')?.value;
+  const f = v==='all' ? HCC_expiryData : v==='expired' ? HCC_expiryData.filter(r=>r.daysLeft<=0) : HCC_expiryData.filter(r=>r.daysLeft<=parseInt(v));
+  hccRenderExpiryTable(f);
+}
+
+// ── Emergency history ──
+function hccRenderEmHistory() {
+  const tb = document.getElementById('hcc-em-hist-tb'); if(!tb) return;
+  const sm = {Fulfilled:'hcc-cs',Partial:'hcc-cm',Active:'hcc-cc'};
+  tb.innerHTML = HCC_emHistory.map(e => `<tr>
+    <td class="hcc-td-mono" style="font-size:.7rem">${e.id}</td>
+    <td><span class="hcc-chip hcc-cc"><span class="hcc-chip-dot"></span>${e.blood}</span></td>
+    <td class="hcc-td-mono">${e.units}</td>
+    <td style="font-size:.75rem">${e.activated}</td>
+    <td class="hcc-td-mono">${e.notified}</td>
+    <td class="hcc-td-mono">${e.responded}</td>
+    <td class="hcc-td-mono">${e.fulfilled}</td>
+    <td><span class="hcc-chip ${sm[e.status]||'hcc-ci'}">${e.status}</span></td>
+  </tr>`).join('');
+}
+
+// ── Donor responses ──
+function hccRenderResponses(filter) {
+  const container = document.getElementById('hcc-resp-list'); if(!container) return;
+  const data = filter ? HCC_donorResponses.filter(d=>d.name.toLowerCase().includes(filter.toLowerCase())) : HCC_donorResponses;
+  const sm = {Accepted:'hcc-cs',Pending:'hcc-cm',Declined:'hcc-cc'};
+  container.innerHTML = data.map(d => `<div class="hcc-resp-card">
+    <div class="hcc-resp-av">${d.name.split(' ').map(n=>n[0]).join('')}</div>
+    <div class="hcc-resp-blood">${d.blood}</div>
+    <div class="hcc-resp-info"><div class="hcc-resp-name">${d.name}</div><div class="hcc-resp-meta">${d.city} · ${d.id}</div></div>
+    <div class="hcc-resp-dist">📍 ${d.dist}</div>
+    <div style="font-size:.7rem;color:#667085;font-family:'Courier New',monospace;flex-shrink:0">📱 ${d.phone}</div>
+    <span class="hcc-chip ${sm[d.status]||'hcc-ci'}"><span class="hcc-chip-dot"></span>${d.status}</span>
+    <div class="hcc-resp-acts">
+      <button class="hcc-btn hcc-btn-xs hcc-btn-s" onclick="hccToast('📞 Calling ${d.name}...','info')">📞</button>
+      ${d.status==='Pending'?`<button class="hcc-btn hcc-btn-xs hcc-btn-p" onclick="hccApproveResp('${d.id}','${d.name}')">✓ Approve</button>`:''}
+      ${d.status!=='Declined'?`<button class="hcc-btn hcc-btn-xs hcc-btn-s" onclick="hccToast('📅 Appointment scheduled for ${d.name}','ok')">📅</button>`:''}
+    </div>
+  </div>`).join('');
+}
+
+function hccFilterResp(v) { hccRenderResponses(v); }
+
+function hccApproveResp(id, name) {
+  const d = HCC_donorResponses.find(r=>r.id===id);
+  if(d) d.status='Accepted';
+  hccRenderResponses();
+  hccToast(`✅ ${name}'s donation approved. Appointment sent via SMS.`, 'ok');
+}
+
+// ── Camps ──
+function hccRenderCamps() {
+  const container = document.getElementById('hcc-camps-grid'); if(!container) return;
+  const sm = {Upcoming:'hcc-ci',Open:'hcc-cs',Completed:'hcc-cn'};
+  container.innerHTML = HCC_camps.map(c => {
+    const pct = Math.round((c.registered/c.target)*100);
+    return `<div class="hcc-camp-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem">
+        <div><div style="font-weight:700;font-size:.9rem;color:#1D2939">${c.name}</div><div style="font-size:.72rem;color:#98A2B3;margin-top:2px">📍 ${c.location}</div></div>
+        <span class="hcc-chip ${sm[c.status]||'hcc-ci'}">${c.status}</span>
+      </div>
+      <div style="font-size:.7rem;font-family:'Courier New',monospace;color:#667085;margin-bottom:.75rem">📅 ${c.date}</div>
+      <div style="display:flex;justify-content:space-between;font-size:.68rem;font-weight:600;color:#667085;margin-bottom:.4rem"><span>Registrations</span><span>${c.registered}/${c.target} (${pct}%)</span></div>
+      <div class="hcc-camp-prog-bar"><div class="hcc-camp-prog-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:.85rem">
+        <button class="hcc-btn hcc-btn-s hcc-btn-sm" style="flex:1;margin-right:.4rem" onclick="hccToast('Camp details opened','info')">View Details</button>
+        ${c.status!=='Completed'?`<button class="hcc-btn hcc-btn-p hcc-btn-sm" style="flex:1" onclick="hccToast('Managing camp: ${c.name}','ok')">Manage</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Monitor ──
+function hccRenderMonitor() {
+  const grid = document.getElementById('hcc-monitor-grid'); if(!grid) return;
+  grid.innerHTML = HCC_storageUnits.map(u => {
+    const isWarn = u.status==='warn';
+    const isFreezer = u.temp<0;
+    const range = isFreezer?[-25,-15]:[2,6];
+    const pct = Math.max(0,Math.min(100,((u.temp-range[0])/(range[1]-range[0]))*100));
+    const cls = isWarn?'hcc-temp-warn':'hcc-temp-ok';
+    const fill = isWarn?'var(--moderate,#F79009)':'var(--safe,#12B76A)';
+    return `<div class="hcc-mon-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+        <div><div style="font-size:.6rem;color:#98A2B3;text-transform:uppercase;letter-spacing:.07em">${u.id}</div><div style="font-weight:700;font-size:.88rem;color:#1D2939">${u.name}</div></div>
+        <span class="hcc-chip ${isWarn?'hcc-cm':'hcc-cs'}">${isWarn?'⚠ Warning':'✓ Normal'}</span>
+      </div>
+      <div class="${cls}">${u.temp>0?'+':''}${u.temp}°C</div>
+      <div class="hcc-therm"><div class="hcc-therm-fill" style="width:${Math.min(100,pct)}%;background:${fill}"></div></div>
+      <div style="font-size:.68rem;color:#98A2B3;margin-top:.3rem">
+        <div>Safe range: ${range[0]}°C to ${range[1]}°C</div>
+        <div>Humidity: ${u.humidity}% · ${u.units} units stored</div>
+        <div>Types: ${u.blood}</div>
+      </div>
+    </div>`;
+  }).join('');
+  // Storage log
+  const tb = document.getElementById('hcc-storage-tb'); if(!tb) return;
+  const rows = [
+    {id:'BU-001',group:'O-', unit:'REF-D',temp:5.8,hum:64,days:47,cond:'warning'},
+    {id:'BU-002',group:'B-', unit:'REF-B',temp:8.2,hum:70,days:45,cond:'critical'},
+    {id:'BU-003',group:'A+', unit:'REF-A',temp:4.2,hum:65,days:35,cond:'safe'},
+    {id:'BU-004',group:'O+', unit:'REF-A',temp:4.3,hum:63,days:31,cond:'safe'},
+    {id:'BU-005',group:'AB+',unit:'REF-C',temp:3.9,hum:62,days:37,cond:'safe'},
+  ];
+  const cmap={safe:'hcc-cs',warning:'hcc-cm',critical:'hcc-cc'};
+  const clbl={safe:'✓ Good',warning:'⚠ Monitor',critical:'🔴 Alert'};
+  tb.innerHTML = rows.map(r=>`<tr>
+    <td class="hcc-td-mono" style="font-size:.7rem">${r.id}</td><td><strong>${r.group}</strong></td>
+    <td>${r.unit}</td>
+    <td class="${r.temp>6?'hcc-temp-warn':'hcc-temp-ok'}" style="font-family:'Courier New',monospace;font-size:.78rem">${r.temp}°C</td>
+    <td class="hcc-td-mono">${r.hum}%</td>
+    <td class="hcc-td-mono">${r.days}d</td>
+    <td><span class="hcc-chip ${cmap[r.cond]}">${clbl[r.cond]}</span></td>
+  </tr>`).join('');
+}
+
+// ── Reports ──
+function hccRenderReports() {
+  const grid = document.getElementById('hcc-report-grid'); if(!grid) return;
+  grid.innerHTML = HCC_reportOpts.map(r=>`<div class="hcc-report-opt" onclick="hccLoadReport('${r.type}','${r.name}')">
+    <div class="hcc-report-icon" style="${r.bg}">${r.icon}</div>
+    <div><div class="hcc-report-name">${r.name}</div><div class="hcc-report-desc">${r.desc}</div></div>
+    <div style="font-size:1.1rem;color:#D0D5DD;margin-left:auto">→</div>
+  </div>`).join('');
+}
+
+function hccLoadReport(type, name) {
+  const u = DB.get('user'); if(!u) return;
+  const hosps = DB.def('hospitals',[]);
+  const h = hosps.find(x=>x.id===u.data.id)||u.data;
+  const stock = h.stock || {};
+  const today = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const total = Object.values(stock).reduce((s,v)=>s+v,0);
+  const preview = document.getElementById('hcc-report-preview'); if(!preview) return;
+  preview.innerHTML = `<div style="border:2px solid #EAECF0;border-radius:12px;padding:1.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.4rem;padding-bottom:.9rem;border-bottom:2px solid #C41230">
+      <div><div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#C41230">BloodBridge</div><div style="font-size:.65rem;color:#98A2B3;text-transform:uppercase;letter-spacing:.07em">Hospital Command Center</div></div>
+      <div style="text-align:right"><div style="font-weight:700;font-size:.9rem">${name}</div><div style="font-size:.72rem;color:#98A2B3;margin-top:2px">Generated: ${today}</div><div style="font-size:.68rem;color:#98A2B3">${h.name} · ${h.license||'LIC'}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.4rem">
+      <div style="text-align:center;padding:.9rem;background:#FFF0F2;border-radius:9px"><div style="font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:#C41230">${total}</div><div style="font-size:.65rem;color:#667085;text-transform:uppercase">Total Units</div></div>
+      <div style="text-align:center;padding:.9rem;background:#ECFDF3;border-radius:9px"><div style="font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:#12B76A">${DB.def('donors',[]).length}</div><div style="font-size:.65rem;color:#667085;text-transform:uppercase">City Donors</div></div>
+      <div style="text-align:center;padding:.9rem;background:#FFFAEB;border-radius:9px"><div style="font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:#F79009">${HCC_expiryData.filter(e=>e.daysLeft<=7).length}</div><div style="font-size:.65rem;color:#667085;text-transform:uppercase">Expiring Soon</div></div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:.78rem">
+      <thead><tr style="background:#0D1B2A;color:white">${['Blood Group','Units','Capacity %','Status'].map(h=>`<th style="padding:7px 11px;text-align:left;font-size:.65rem;font-weight:600">${h}</th>`).join('')}</tr></thead>
+      <tbody>${HCC_BGs.map((bg,i)=>{const u2=stock[bg]||0;const pct=Math.round(u2/80*100);const s=u2<2?'Critical':u2<5?'Low':'Safe';const sc=u2<2?'#FEF3F2;color:#B42318':u2<5?'#FFFAEB;color:#92400E':'#ECFDF3;color:#037A48';return`<tr style="background:${i%2===0?'white':'#F6F7F9'}"><td style="padding:7px 11px;font-weight:700">${bg}</td><td style="padding:7px 11px;font-family:'Courier New',monospace">${u2}</td><td style="padding:7px 11px;font-family:'Courier New',monospace">${pct}%</td><td style="padding:7px 11px"><span style="padding:2px 8px;border-radius:100px;font-size:.65rem;font-weight:700;background:${sc}">${s}</span></td></tr>`;}).join('')}</tbody>
+    </table>
+    <div style="margin-top:1.25rem;padding:8px 12px;background:#F6F7F9;border-radius:7px;font-size:.65rem;color:#98A2B3;display:flex;justify-content:space-between"><span>Confidential — Internal use only</span><span>BloodBridge HCC · ${today}</span></div>
+  </div>`;
+  hccToast(`📊 ${name} preview loaded`, 'ok');
+}
+
+// ── Analytics charts ──
+function hccInitCharts() {
+  if (hccChartsInit) return;
+  hccChartsInit = true;
+  const crimson='#C41230', months=['Jul','Aug','Sep','Oct','Nov','Dec'];
+  const opts = (legend) => ({
+    responsive:true, maintainAspectRatio:true,
+    plugins:{legend:{display:legend,labels:{font:{family:'Outfit',size:10},boxWidth:10,padding:8}},tooltip:{backgroundColor:'#0D1B2A',titleFont:{family:'Outfit',weight:700},bodyFont:{family:'Outfit'},cornerRadius:7,padding:9}},
+    scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:'Outfit',size:10},color:'#98A2B3'}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:'Outfit',size:10},color:'#98A2B3'}}}
+  });
+  const c1=document.getElementById('hcc-chart-usage');
+  if(c1) new Chart(c1,{type:'line',data:{labels:months,datasets:[{label:'O+',data:[45,52,48,61,58,63],borderColor:crimson,backgroundColor:'rgba(196,18,48,.08)',fill:true,tension:.4,pointRadius:3},{label:'A+',data:[32,38,35,42,40,45],borderColor:'#0EA5E9',backgroundColor:'rgba(14,165,233,.06)',fill:true,tension:.4,pointRadius:3},{label:'B+',data:[28,31,29,35,33,38],borderColor:'#12B76A',backgroundColor:'rgba(18,183,106,.06)',fill:true,tension:.4,pointRadius:3}]},options:opts(true)});
+  const c2=document.getElementById('hcc-chart-demand');
+  if(c2) new Chart(c2,{type:'doughnut',data:{labels:HCC_BGs,datasets:[{data:[38,27,20,8,4,2,1,.5],backgroundColor:['#C41230','#E84A65','#F47D90','#F9A7B5','#8B0C21','#5C0716','#FF6B85','#FFDADE'],borderWidth:2,borderColor:'white'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'right',labels:{font:{family:'Outfit',size:10},boxWidth:10,padding:8}}}}});
+  const c3=document.getElementById('hcc-chart-em');
+  if(c3) new Chart(c3,{type:'bar',data:{labels:months,datasets:[{label:'Alerts Activated',data:[3,5,4,7,6,9],backgroundColor:'rgba(196,18,48,.8)',borderRadius:5,borderSkipped:false},{label:'Fulfilled',data:[3,4,4,6,6,8],backgroundColor:'rgba(18,183,106,.7)',borderRadius:5,borderSkipped:false}]},options:opts(true)});
+  const c4=document.getElementById('hcc-chart-cities');
+  if(c4) new Chart(c4,{type:'bar',data:{labels:['New Delhi','Mumbai','Bengaluru','Chennai','Hyderabad','Kolkata'],datasets:[{label:'Donors',data:[420,380,310,275,240,195],backgroundColor:['rgba(196,18,48,.85)','rgba(196,18,48,.7)','rgba(196,18,48,.6)','rgba(196,18,48,.5)','rgba(196,18,48,.4)','rgba(196,18,48,.3)'],borderRadius:5,borderSkipped:false}]},options:{...opts(false),indexAxis:'y'}});
+}
+
+// ── Add stock (DB-wired) ──
+function hccAddStock() {
+  const bg    = document.getElementById('hcc-add-bg')?.value;
+  const units = parseInt(document.getElementById('hcc-add-units')?.value);
+  if (!bg || isNaN(units) || units < 1) { hccToast('⚠️ Enter valid units','warn'); return; }
+  const u = DB.get('user'); if(!u) return;
+  const hosps = DB.def('hospitals',[]);
+  const idx = hosps.findIndex(h=>h.id===u.data.id);
+  if(idx===-1) return;
+  hosps[idx].stock[bg] = (hosps[idx].stock[bg]||0) + units;
+  DB.set('hospitals',hosps);
+  u.data = hosps[idx]; DB.set('user',u);
+  hccCloseModal('hcc-modal-addstock');
+  hccToast(`✅ Added ${units} units of ${bg} to inventory`, 'ok');
+  // Refresh grids with updated stock
+  const stock = hosps[idx].stock;
+  hccRenderBloodGrid('hcc-dash-blood-grid', stock);
+  hccRenderBloodGrid('hcc-inv-blood-grid', stock);
+  hccRenderBarChart(stock);
+  hccRenderAlerts(stock);
+  hccRenderInvAlerts(stock);
+  setText('hcc-kpi-total', Object.values(stock).reduce((s,v)=>s+v,0));
+}
+
+// ── Transfer stock ──
+function hccTransferStock() {
+  const bg    = document.getElementById('hcc-tr-bg')?.value;
+  const units = document.getElementById('hcc-tr-units')?.value;
+  const hosp  = document.getElementById('hcc-tr-hosp')?.value;
+  if (!units||units<1) { hccToast('⚠️ Enter valid units','warn'); return; }
+  hccCloseModal('hcc-modal-transfer');
+  hccToast(`🚐 Transfer of ${units} units of ${bg} to ${hosp} initiated!`, 'ok');
+}
+
+// ── Emergency ──
+function hccActivateEmergency() {
+  const blood = document.getElementById('hcc-em-bg')?.value||'All Groups';
+  hccCloseModal('hcc-modal-emergency');
+  hccToast(`🚨 Emergency alert activated! Notifying donors for ${blood}...`, 'warn');
+  let notified=0;
+  const interval=setInterval(()=>{
+    notified=Math.min(notified+3,127);
+    setText('hcc-em-notified', notified);
+    setText('hcc-live-count', Math.floor(notified/8));
+    if(notified>=127){
+      clearInterval(interval);
+      setTimeout(()=>{
+        setText('hcc-em-responded',48); setText('hcc-em-accepted',41); setText('hcc-em-declined',7);
+        hccToast('📱 48 donors responded! 41 accepted. Coordinating appointments.','ok');
+      },2000);
+    }
+  },40);
+  HCC_emHistory.unshift({id:'EM-00'+(HCC_emHistory.length+1),blood:blood==='All Groups'?'All':blood,units:1,activated:new Date().toLocaleString('en-IN'),notified:127,responded:0,fulfilled:0,status:'Active'});
+  hccRenderEmHistory();
+}
+
+// ── Create camp ──
+function hccCreateCamp() {
+  const name   = document.getElementById('hcc-camp-name')?.value;
+  const loc    = document.getElementById('hcc-camp-loc')?.value;
+  const date   = document.getElementById('hcc-camp-date')?.value;
+  const target = document.getElementById('hcc-camp-target')?.value;
+  if (!name||!date) { hccToast('⚠️ Camp name and date required','warn'); return; }
+  HCC_camps.unshift({name,location:loc||'TBD',date,target:parseInt(target)||100,registered:0,status:'Open'});
+  hccRenderCamps();
+  hccCloseModal('hcc-modal-camp');
+  hccToast(`🏕️ Camp "${name}" created! Registration is now open.`,'ok');
+}
+
+// ── HCC Toast (uses existing BloodBridge toast function) ──
+function hccToast(msg, type) {
+  // Map to BloodBridge toast types
+  const typeMap = {ok:'ok',warn:'warn',info:'',error:'warn'};
+  toast(msg, typeMap[type]||'');
+}
+
+// ══════════════════════════════════════════════
+// ADMIN DASHBOARD
+// ══════════════════════════════════════════════
+function renderAdmin() {
+  const donors=DB.def('donors',[]), hosps=DB.def('hospitals',[]);
+  const pending=hosps.filter(h=>h.status==='pending');
+  let u=0; hosps.filter(h=>h.status==='approved').forEach(h=>{ if(h.stock) Object.values(h.stock).forEach(v=>u+=v); });
+  setText('a-nd',donors.length); setText('a-nh',hosps.length); setText('a-np',pending.length); setText('a-nu',u);
+  // Recent
+  const ar=document.getElementById('a-recent');
+  if(ar){ const rows=[...donors.slice(-4).map(d=>({...d,_type:'Donor'})),...hosps.slice(-3).map(h=>({...h,_type:'Hospital'}))];
+    ar.innerHTML=`<table><thead><tr><th>Type</th><th>Name</th><th>Info</th><th>Location</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="badge ${r._type==='Donor'?'b-blue':'b-warn'}">${r._type}</span></td><td>${r.name}</td><td>${r.blood||r.license||'-'}</td><td>${r.city}, ${r.state}</td><td><span class="badge ${r.availability==='Available'||r.status==='approved'?'b-ok':'b-warn'}">${r.availability||r.status||'Active'}</span></td></tr>`).join('')}</tbody></table>`; }
+  fillDonorsTable(donors);
+  fillHospsTable(hosps);
+  fillApprovalTable(pending);
+  fillStateGrid(hosps);
+  renderCharts();
+}
+
+function fillDonorsTable(donors) {
+  const tb=document.getElementById('a-donors-tb'); if(!tb) return;
+  tb.innerHTML=donors.map(d=>`<tr><td><code style="font-size:0.78rem">${d.id}</code></td><td>${d.name}</td><td><span class="badge b-red">${d.blood}</span></td><td>${d.city}</td><td>${d.state}</td><td><span class="badge ${d.availability==='Available'?'b-ok':'b-warn'}">${d.availability||'Active'}</span></td><td><button class="act act-rm" onclick="removeDonor('${d.id}')">Remove</button></td></tr>`).join('');
+}
+
+function fillHospsTable(hosps) {
+  const tb=document.getElementById('a-hosps-tb'); if(!tb) return;
+  tb.innerHTML=hosps.map(h=>{ let u=0; if(h.stock) Object.values(h.stock).forEach(v=>u+=v); return `<tr><td><code style="font-size:0.78rem">${h.license}</code></td><td>${h.name}</td><td>${h.city}</td><td>${h.state}</td><td><span class="badge ${h.status==='approved'?'b-ok':h.status==='pending'?'b-warn':'b-red'}">${h.status}</span></td><td>${u}</td><td>${h.status==='pending'?`<button class="act act-ap" onclick="approveHosp('${h.id}')">Approve</button>`:''}<button class="act act-rj" onclick="removeHosp('${h.id}')">Remove</button></td></tr>`; }).join('');
+}
+
+function fillApprovalTable(pending) {
+  const tb=document.getElementById('a-approv-tb'); if(!tb) return;
+  tb.innerHTML=pending.length?pending.map(h=>`<tr><td>${h.name}</td><td>${h.license}</td><td>${h.city}</td><td>${h.state}</td><td>${h.reg?new Date(h.reg).toLocaleDateString('en-IN'):'N/A'}</td><td><button class="act act-ap" onclick="approveHosp('${h.id}')">✅ Approve</button><button class="act act-rj" onclick="removeHosp('${h.id}')">❌ Reject</button></td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--g600);padding:2rem">No pending approvals 🎉</td></tr>';
+}
+
+function fillStateGrid(hosps) {
+  const sg=document.getElementById('state-grid'); if(!sg) return;
+  const sm={};
+  hosps.filter(h=>h.status==='approved').forEach(h=>{ if(!sm[h.state]) sm[h.state]={}; if(h.stock) Object.entries(h.stock).forEach(([b,v])=>{ sm[h.state][b]=(sm[h.state][b]||0)+v; }); });
+  sg.innerHTML=Object.entries(sm).map(([state,stk])=>`<div class="state-card"><div class="state-name">${state}</div><div class="state-stock">${Object.entries(stk).filter(([,v])=>v>0).map(([b,v])=>`<span class="sb">${b}:${v}</span>`).join('')||'<span style="font-size:0.72rem;color:var(--g600)">No stock</span>'}</div></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--g600)">No approved hospitals yet</div>';
+}
+
+function showAdminSec(name, btn) {
+  document.querySelectorAll('.a-sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.a-nav').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('asec-'+name); if(el) el.classList.add('on');
+  btn.classList.add('on');
+  renderAdmin();
+}
+
+function filterDonors(q) {
+  const donors=DB.def('donors',[]).filter(d=>!q||d.name.toLowerCase().includes(q.toLowerCase())||d.blood.includes(q.toUpperCase())||d.city.toLowerCase().includes(q.toLowerCase()));
+  fillDonorsTable(donors);
+}
+
+function approveHosp(id) {
+  const hs=DB.def('hospitals',[]); const i=hs.findIndex(h=>h.id===id);
+  if(i!==-1){ hs[i].status='approved'; DB.set('hospitals',hs); }
+  toast('✅ Hospital approved!','ok'); renderAdmin();
+}
+
+function removeHosp(id) {
+  if(!confirm('Remove this hospital?')) return;
+  DB.set('hospitals',DB.def('hospitals',[]).filter(h=>h.id!==id));
+  toast('Hospital removed',''); renderAdmin();
+}
+
+function removeDonor(id) {
+  if(!confirm('Remove this donor?')) return;
+  DB.set('donors',DB.def('donors',[]).filter(d=>d.id!==id));
+  toast('Donor removed',''); renderAdmin();
+}
+
+function genReport() {
+  const donors=DB.def('donors',[]), hosps=DB.def('hospitals',[]);
+  let tu=0; hosps.filter(h=>h.status==='approved').forEach(h=>{ if(h.stock) Object.values(h.stock).forEach(v=>tu+=v); });
+  const bc={}; donors.forEach(d=>{ bc[d.blood]=(bc[d.blood]||0)+1; });
+  const m=new Date().toLocaleString('en-IN',{month:'long',year:'numeric'});
+  const out=document.getElementById('report-out'); if(!out) return;
+  out.innerHTML=`<h3 style="color:var(--red);font-family:var(--fd);margin-bottom:1rem">Monthly Report — ${m}</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem">
+      <div style="background:var(--red-p);padding:1rem;border-radius:10px;text-align:center"><div style="font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--red)">${donors.length}</div><div style="font-size:0.78rem;color:var(--g600)">Total Donors</div></div>
+      <div style="background:var(--red-p);padding:1rem;border-radius:10px;text-align:center"><div style="font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--red)">${hosps.filter(h=>h.status==='approved').length}</div><div style="font-size:0.78rem;color:var(--g600)">Active Hospitals</div></div>
+      <div style="background:var(--red-p);padding:1rem;border-radius:10px;text-align:center"><div style="font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--red)">${tu}</div><div style="font-size:0.78rem;color:var(--g600)">Blood Units</div></div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:0.875rem"><thead><tr style="background:var(--g100)"><th style="padding:8px 12px;text-align:left">Blood Group</th><th style="padding:8px 12px;text-align:left">Donors</th></tr></thead><tbody>${Object.entries(bc).map(([b,c])=>`<tr style="border-bottom:1px solid var(--g200)"><td style="padding:8px 12px;font-weight:700">${b}</td><td style="padding:8px 12px">${c}</td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:1rem;padding:10px;background:var(--g100);border-radius:8px;font-size:0.78rem;color:var(--g600)">Generated: ${new Date().toLocaleString('en-IN')} | BloodBridge v2.0</div>`;
+  toast('📄 Monthly report generated!','ok');
+}
+
+// ══════════════════════════════════════════════
+// DONOR PROFILE
+// ══════════════════════════════════════════════
+function renderProfile() {
+  const u=DB.get('user'); if(!u||u.type!=='donor') return;
+  const donors=DB.def('donors',[]); const d=donors.find(x=>x.id===u.data.id)||u.data;
+  const next=d.lastDonation?new Date(new Date(d.lastDonation).getTime()+90*86400000):null;
+  const elig=!next||Date.now()>=next.getTime();
+  const disp=document.getElementById('profile-card-display');
+  if(disp) disp.innerHTML=donorCardHTML(d, next?next.toLocaleDateString('en-IN'):'Eligible Now');
+  const det=document.getElementById('profile-details');
+  if(det) det.innerHTML=`<div class="p-grid">
+    <div class="p-item"><div class="p-item-l">Blood Group</div><div style="font-family:var(--fd);font-size:1.6rem;font-weight:800;color:var(--red)">${d.blood}</div></div>
+    <div class="p-item"><div class="p-item-l">Status</div><span class="${d.availability==='Available'?'avail':'unavail'}" style="font-size:0.875rem;padding:4px 12px">${d.availability||'Active'}</span></div>
+    <div class="p-item"><div class="p-item-l">Location</div><div style="font-weight:600">${d.city}, ${d.state}</div></div>
+    <div class="p-item"><div class="p-item-l">Phone</div><div style="font-weight:600">${d.phone}</div></div>
+  </div>`;
+  const rem=document.getElementById('profile-reminder');
+  if(rem) rem.textContent=elig?'✅ You are currently eligible to donate blood! Thank you for saving lives.':`🔔 Next eligible donation date: ${next.toLocaleDateString('en-IN')} (90-day gap required)`;
+}
+
+// ══════════════════════════════════════════════
+// EMERGENCY
+// ══════════════════════════════════════════════
+function submitEmergency() {
+  const blood=val('em-blood'), contact=val('em-contact');
+  if(!blood||!contact) { toast('Fill in required fields (blood group & contact)','warn'); return; }
+  const reqs=DB.def('emreqs',[]);
+  reqs.push({id:'EM'+Date.now(),patient:val('em-patient'),blood,units:val('em-units'),location:val('em-loc'),contact,ts:new Date().toISOString(),status:'active'});
+  DB.set('emreqs',reqs);
+  closeModal('modal-emergency');
+  toast(`🚨 Emergency alert sent! Notifying all ${blood} donors…`,'ok');
+  ['em-patient','em-blood','em-units','em-loc','em-contact'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; });
+}
+
+// ══════════════════════════════════════════════
+// LANGUAGE
+// ══════════════════════════════════════════════
+const translations = {
+  'ht-tag':['India\'s Premier Blood Bank Network','भारत का प्रमुख रक्त बैंक नेटवर्क'],
+  'ht-t1':['Donate Blood,','रक्त दान करें,'],
+  'ht-t2':['Build a Bridge.','एक पुल बनाएं।'],
+  'ht-sub':['Every drop matters. BloodBridge connects donors and hospitals across India.','हर बूंद मायने रखती है। ब्लडब्रिज भारत में दानकर्ताओं और अस्पतालों को जोड़ता है।'],
+  'ht-b1':['Become a Donor','दाता बनें'],
+  'ht-b2':['Emergency Request','आपातकालीन अनुरोध'],
+  'ht-b3':['Find Blood','रक्त खोजें'],
+};
+function toggleLang() {
+  isHindi=!isHindi;
+  const btn=document.getElementById('lang-btn'); if(btn) btn.textContent=isHindi?'EN':'हिं';
+  Object.entries(translations).forEach(([id,[en,hi]])=>{ const el=document.getElementById(id); if(el) el.textContent=isHindi?hi:en; });
+}
+
+// ══════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════
+function openModal(id) { const el=document.getElementById(id); if(el) el.classList.add('open'); }
+function closeModal(id) { const el=document.getElementById(id); if(el) el.classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function toast(msg, type='') {
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+(type==='ok'?'ok':type==='warn'?'warn':'');
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function val(id) { const e=document.getElementById(id); return e?e.value:''; }
+function setText(id, text) { const e=document.getElementById(id); if(e) e.textContent=text; }
+// ══════════════════════════════════════════════
+// APP LAUNCH (auto-login on page load)
+// ══════════════════════════════════════════════
+seed();
+const savedUser = DB.get('user');
+if (savedUser) {
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  setNavForRole(savedUser.type);
+  if (savedUser.type==='admin') showPage('admin');
+  else if (savedUser.type==='hospital') showPage('hosp-dash');
+  else showPage('home');
+}
+</script>
+</body>
+</html>
